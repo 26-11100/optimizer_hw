@@ -69,7 +69,7 @@ RTX 5060 Laptop 8 GB
 
 - 服务器 8×RTX 4090，**单用户限 2 张**；CUDA 3（`0000:37:00.0`）Xid 故障，永久避开
 - 驱动 555 → CUDA 12.5 → torch 必须 cu124 及以下
-- 访问：`ssh -p 22466 zhangyan@172.31.233.67`
+- 访问：`ssh -p <PORT> <USER>@<HOST>`
 
 ---
 
