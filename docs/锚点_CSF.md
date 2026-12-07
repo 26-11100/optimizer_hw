@@ -36,7 +36,7 @@
 train 19,552 / 317,906    val 1,982 / 33,633    test 4,343 / 49,770
 不均衡 375:1（肿瘤 125,804 / 核分裂象 335）
 真菌 5,537 框集中在 3 张图；细菌 2,106 框在 11 张图
-本地：D:\csf_yolo        服务器：/data/zhangyan/csf_yolo
+本地：D:\csf_yolo        服务器：/data/<USER>/csf_yolo
 ```
 
 ---
@@ -46,21 +46,21 @@ train 19,552 / 317,906    val 1,982 / 33,633    test 4,343 / 49,770
 ### 3.1 服务器训练/推理 — `yolov8`
 
 ```
-/data/zhangyan/anaconda3/envs/yolov8/bin/python
+/data/<USER>/anaconda3/envs/yolov8/bin/python
 Python 3.10.22 | torch 2.5.1+cu124 | ultralytics 8.4.202 | 无 sklearn
 ```
 
 ### 3.2 服务器特征/校准 — `cytofm`
 
 ```
-/data/zhangyan/anaconda3/envs/cytofm/bin/python
+/data/<USER>/anaconda3/envs/cytofm/bin/python
 Python 3.10 | torch 2.5.1+cu124 | timm 1.0.31 | scikit-learn | ultralytics
 ```
 
 ### 3.3 本地离线 — `yolov8`（Windows）
 
 ```
-C:\Users\lsr11\miniconda3\envs\yolov8\python.exe
+C:\Users\<USER>\miniconda3\envs\yolov8\python.exe
 Python 3.11.18 | torch 2.8.0+cu129 | ultralytics 8.4.201
 RTX 5060 Laptop 8 GB
 ```

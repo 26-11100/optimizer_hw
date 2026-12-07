@@ -28,8 +28,8 @@ results/
 
 | 用途 | 解释器 | 关键版本 |
 |---|---|---|
-| 训练与评测 | `/data/zhangyan/anaconda3/envs/yolov8/bin/python` | torch 2.5.1+cu124, ultralytics 8.4.202 |
-| 特征与校准（需 sklearn） | `/data/zhangyan/anaconda3/envs/cytofm/bin/python` | torch 2.5.1+cu124, timm, scikit-learn |
+| 训练与评测 | `/data/<USER>/anaconda3/envs/yolov8/bin/python` | torch 2.5.1+cu124, ultralytics 8.4.202 |
+| 特征与校准（需 sklearn） | `/data/<USER>/anaconda3/envs/cytofm/bin/python` | torch 2.5.1+cu124, timm, scikit-learn |
 | 本地离线 | `python`（Windows） | torch 2.8.0+cu129 |
 
 依赖原则：**没有硬依赖**。缺 torch / scikit-learn / POT / MAPIE 时，各模块自动退化为 numpy 实现（见 `docs/源码汇总.md` §5）。
