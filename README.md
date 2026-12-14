@@ -36,6 +36,18 @@ results/
 
 ## 快速开始
 
+### 合成样例与覆盖约束实验
+
+在仓库根目录运行以下命令。无需真实标签、模型权重或 GPU。默认重建 4 个场景 × 3 个种子的样例、对照表与图。详见[实验说明和结果](docs/覆盖约束实验.md)。
+
+```bash
+python -m pip install "numpy>=1.24" "matplotlib>=3.7"
+python src/sec/benchmark_coverage.py
+python -m unittest discover -s tests -v
+```
+
+### 原有自测与数据集实验
+
 ```bash
 # 8 个智能体的合成数据自测（不需要数据集与权重）
 python src/agents/_selftest_all.py
@@ -65,7 +77,7 @@ python src/sec/sweep_difficulty.py --scores sec/scores_s1.npy \
 
 ## 下一步计划
 
-1. **主线**：把 `curriculum.py` 的采样分布从「β 日程」改写为「目标平均难度 + 覆盖约束」的最大熵问题，闭式解与 KKT 乘子一并给出。
+1. **主线**：独立的最大熵求解器 `src/sec/coverage_solver.py` 已通过合成样例验证。后续接入训练采样流程，评估对真实检测任务的影响。
 2. 在服务器上用真实 `scores_s1.npy` 重跑 `sweep_difficulty.py`，替换当前的模拟结果。
 3. 修 `fusion.py` 两处偏离：类别先验从代价项移到边缘约束 `b`；Sinkhorn 改对数域。
 4. 补患者级切分（当前 197/304 目录跨拆分），使保形校准的覆盖率结论成立。
