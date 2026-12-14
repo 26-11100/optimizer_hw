@@ -1,0 +1,91 @@
+{
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "numpy": "2.5.0",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n": 19552,
+  "boxes": 317906,
+  "rho": 0.5,
+  "rare": [
+    9,
+    11,
+    6,
+    12
+  ],
+  "startup_s": 2.149662100000569,
+  "runs": [
+    {
+      "seed": 0,
+      "case": "random",
+      "experiment_s": 0.2729049000008672
+    },
+    {
+      "seed": 0,
+      "case": "correlated",
+      "experiment_s": 0.2815952000000834
+    },
+    {
+      "seed": 0,
+      "case": "hard",
+      "experiment_s": 0.3378570999993826
+    },
+    {
+      "seed": 0,
+      "case": "easy",
+      "experiment_s": 0.2983597999991616
+    },
+    {
+      "seed": 1,
+      "case": "random",
+      "experiment_s": 0.27342119999957504
+    },
+    {
+      "seed": 1,
+      "case": "correlated",
+      "experiment_s": 0.28795979999995325
+    },
+    {
+      "seed": 1,
+      "case": "hard",
+      "experiment_s": 0.29388079999989714
+    },
+    {
+      "seed": 1,
+      "case": "easy",
+      "experiment_s": 0.2991767000003165
+    },
+    {
+      "seed": 2,
+      "case": "random",
+      "experiment_s": 0.3384993999989092
+    },
+    {
+      "seed": 2,
+      "case": "correlated",
+      "experiment_s": 0.35230699999920034
+    },
+    {
+      "seed": 2,
+      "case": "hard",
+      "experiment_s": 0.3446045000000595
+    },
+    {
+      "seed": 2,
+      "case": "easy",
+      "experiment_s": 0.34648030000062136
+    }
+  ],
+  "generation_s": [
+    0.06249770000067656,
+    0.06144449999919743,
+    0.06402189999971597
+  ],
+  "matplotlib": "3.11.2",
+  "plot_s": 0.8289963999995962,
+  "total_s": 6.971470500000578
+}
