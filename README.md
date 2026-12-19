@@ -5,6 +5,12 @@
 
 > 仓库只放代码、文档与结果文件；数据集（25,877 图 / 401,309 框）与模型权重不进仓库。
 
+## 经典课程学习演示
+
+[打开课程采样实验室](https://curriculum-lab-2611.craftygeranium128.chatgpt.site) · [离线网页](demo/classic/index.html) · [手算推导 PDF](docs/classic/经典课程学习与覆盖约束.pdf) · [TeX 源码](docs/classic/main.tex)
+
+对比由易到难的课程采样和带覆盖下限的最大熵采样。两道手算和四个合成场景均可独立复现，运行 `python src/sec/compare_classic.py --out results/replay` 即可，详见[接口、数据与测试说明](docs/classic/README.md)。
+
 ## 目录结构
 
 ```

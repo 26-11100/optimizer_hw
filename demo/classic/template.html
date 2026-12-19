@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8fc">
+<title>课程采样实验室 · 经典课程学习与覆盖约束</title>
+<style>
+:root{--ink:#142441;--sub:#53637d;--blue:#305dde;--blue2:#214fc7;--apricot:#ed762c;--line:#e1e6f0;--muted:#f4f7fc;--green:#147456;--body:"Inter","Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f7fb;color:var(--ink);font:16px/1.6 var(--body);font-variant-numeric:tabular-nums}button,input{font:inherit}button,a{color:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #78acff;outline-offset:4px}button:hover{color:var(--blue2)}button svg,a svg{flex-shrink:0}p,h1,h2,h3{margin:0}h1,h2,h3{line-height:1.35}h1{font-size:clamp(30px,3vw,43px);letter-spacing:-.035em;font-weight:750}h2{font-size:21px;letter-spacing:-.02em}h3{font-size:17px}a{text-decoration:none}.wrap{width:min(1184px,92%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}.row,.brand,.btn,nav,.legend,.chip,.pair,.switch,.menu,.r-title{display:flex;align-items:center}.row,.menu,.r-title{justify-content:space-between}.brand{gap:11px;font-weight:750;font-size:19px;letter-spacing:.01em}.menu{min-height:74px;gap:34px}.brand svg{width:34px;height:36px}nav{gap:35px;align-self:stretch;margin-right:auto;margin-left:34px}nav button{font-size:16px;position:relative;color:var(--sub);height:100%;font-weight:550}nav button[aria-current=page]{color:var(--blue2);font-weight:700}nav button[aria-current=page]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;border-radius:3px 3px 0 0;height:3px;background:var(--blue)}.btn{gap:8px;justify-content:center;border:1px solid #d9e0eb;border-radius:9px;background:#fff;padding:9px 16px;font-size:14px;font-weight:600;transition:.18s}.btn:hover{background:#f3f7ff;border-color:#aabde7;color:var(--blue2)}.btn.solid{background:var(--blue);border-color:var(--blue);color:white}.solid:hover,.play:hover{background:#1749c6;color:white}.intro{position:relative;isolation:isolate;padding:39px 0 32px;overflow:hidden}.intro p{margin-top:10px;color:var(--sub);max-width:69%}.intro svg{position:absolute;right:0;top:0;height:100%;width:39%;z-index:-1;pointer-events:none}.surface{background:#fff;border:1px solid #dfe5ef;border-radius:17px;box-shadow:0 4px 13px #213f7605,0 1px 3px #1b335105}.switch{gap:6px;border-radius:11px;padding:4px;background:#e9eef7}.switch button{font-size:15px;line-height:1.4;padding:10px 18px;font-weight:600;border-radius:8px;color:#4a5a75;transition:.18s}.switch button[aria-pressed=true]{color:#214fc7;background:#fff;box-shadow:0 1px 4px #233f7421}.switch button:hover{color:var(--blue2)}.switch button small{font-size:14px;font-weight:500;margin-left:10px}.topline{margin-bottom:18px;gap:12px;flex-wrap:wrap}.chip{font-size:14px;gap:7px;color:#17745b;font-weight:550}.chip.sim{color:var(--sub)}.bodygrid{display:grid;grid-template-columns:minmax(0,1.93fr) minmax(340px,1fr);gap:20px}.graph,.results{padding:25px 28px;min-width:0}.graph{display:flex;flex-direction:column}.r-title{gap:14px;flex-wrap:wrap}.legend,.pair{gap:18px}.legend span,.key{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#40526d}.legend i,.key i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--blue)}.legend span+span i,.key i.orange{background:var(--apricot)}.chart{margin:22px 0 0;position:relative;flex:1;min-height:287px}.chart svg{display:block;position:absolute;width:100%;height:100%;inset:0;overflow:visible}.chart svg text{font-family:var(--body)}.chart svg .bar{transition:y .3s,height .3s}.sliders{margin-top:21px;border-top:1px solid var(--line);padding-top:19px}.sliders strong{font-weight:600;font-size:15px}.value{margin-left:10px;color:var(--blue2);font-size:21px;font-weight:700}.sliders .pair{gap:5px}.textbtn{display:inline-flex;align-items:center;gap:6px;color:#50617e;font-size:14px;padding:4px}.track{display:flex;align-items:center;gap:16px;margin:11px 0 5px}.play{flex:none;width:38px;height:38px;background:var(--blue);color:white;display:grid;place-items:center;border-radius:50%}.rail{position:relative;flex:1;display:flex;align-items:center;min-height:34px}input[type=range]{display:block;width:100%;appearance:none;height:7px;border-radius:20px;cursor:pointer;margin:0;outline-offset:8px;accent-color:var(--blue)}input[type=range]::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;border:5px solid var(--blue);box-shadow:0 1px 6px #1c3b7736}input[type=range]::-moz-range-thumb{width:11px;height:11px;background:#fff;border-radius:50%;border:5px solid var(--blue)}.lo,.hi,.note,.minor{font-size:14px;color:var(--sub)}.results{display:flex;flex-direction:column}.minor{font-size:14px}.results .minor{margin-top:9px}.table{border-collapse:collapse;width:100%;font-size:15px;text-align:right}.table :is(th,td):first-child{text-align:left;color:var(--sub);font-weight:450}.table th,.table td{padding:13px 0;border-bottom:1px solid #e8ecf3;vertical-align:middle}.table th{font-size:14px;font-weight:550}.table td{font-weight:650;font-size:16px}.table td:first-child{font-size:15px}.table tr:last-child td{border-bottom:0}.table td .tag{font-size:13px}.results table{margin:10px 0 16px}.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;color:var(--green);background:#e6f7f0;font-size:14px;font-weight:550}.tag.fail{background:#fff0e9;color:#ae4216}.insight{background:#f0f5ff;border-radius:11px;padding:16px 18px;color:#2c456d;font-size:15px;line-height:1.75;margin-top:auto}.insight h3{display:flex;align-items:center;font-size:16px;color:#244695;gap:8px;margin-bottom:6px}.handlink{margin-top:16px;display:flex;justify-content:center;align-items:center;color:var(--blue2);gap:7px;font-size:15px;font-weight:600;width:100%;padding:4px}.handlink:hover{text-decoration:underline}.detail{margin-top:20px;padding:24px 28px}.detail summary{list-style:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:650}.detail summary::-webkit-details-marker{display:none}.detail[open] summary{margin-bottom:19px}.detail[open] summary svg{transform:rotate(180deg)}.steps{display:grid;grid-template-columns:1fr 1fr;gap:24px}.steps>div{border-top:1px solid var(--line);padding-top:18px;min-width:0}.steps p,.article p,.copytxt{color:#465b78;line-height:1.85;margin:10px 0}.eq{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:20px;line-height:1.9;background:#f6f8fc;padding:14px 18px;border-radius:10px;overflow-wrap:anywhere;color:#172f57}.eq sub,.eq sup{font-size:.69em}.math{font-family:"Cambria Math",Georgia,serif;font-style:italic}.formula{margin-top:16px}.formula strong{display:block;margin-bottom:8px}.summary{margin:20px 0}.fine{font-size:14px;color:var(--sub)}footer{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#61708b;padding:23px 0 30px;gap:15px}footer a,.inline{color:#274fb8;cursor:pointer;font-weight:550}footer a:hover,.inline:hover{text-decoration:underline}section[hidden],div[hidden]{display:none!important}.article{padding:26px 30px;margin-bottom:18px}.article h2{margin:0 0 15px}.article h3{margin:20px 0 12px}.article details{margin-top:15px}details summary{cursor:pointer;font-size:15px;color:#314d7a}pre{white-space:pre-wrap;word-break:break-word;background:#112341;padding:20px;color:#f6f9ff;border-radius:10px;line-height:1.6;max-height:420px;overflow:auto;font-size:14px}.data .switch{flex-wrap:wrap}.data .switch button{font-size:14px;padding:10px 15px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;padding:24px 0;margin-bottom:19px}.stats>div{padding:0 28px}.stats>div+div{border-left:1px solid var(--line)}.stats strong{font-size:30px;line-height:1.25;display:block;margin-top:7px}.stats small{font-size:15px;font-weight:500;color:var(--sub);margin-left:5px}.data .chart{min-height:260px}.data .results .table{margin-bottom:15px}.dropdown{border:1px solid var(--line);position:relative;background:#fff;border-radius:8px}.dropdown svg{position:absolute;right:10px;top:10px;pointer-events:none}select{font:inherit;font-size:14px;appearance:none;padding:8px 35px 8px 12px;background:transparent;border:0;color:var(--ink);cursor:pointer}.data .note{margin-top:12px}.method-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fulltext{max-width:100%}.scroll{overflow-x:auto}.table.wide{min-width:600px}.verdict{padding:13px 16px;margin:16px 0 0;border-radius:8px;font-size:14px;background:#ecf8f3;color:#10694c}.data .results .insight{margin-top:10px}.footline{margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.nobreak{white-space:nowrap}.article a{color:#274fb8}
+@media(min-width:1500px){.intro{padding:50px 0 41px}.chart{min-height:340px}.graph,.results{padding:30px 32px}}
+@media(max-width:1030px){.graph,.results{padding:22px 20px}.bodygrid{gap:14px;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr)}nav{margin-left:5px;gap:22px}.legend{gap:13px}.menu{gap:20px}.stats>div{padding:0 20px}.stats strong{font-size:26px}.intro svg{right:-4%}.brand{font-size:18px}}
+@media(max-width:810px){.menu{flex-wrap:wrap;gap:6px;padding-top:14px}.brand{flex:1}.brand svg{width:30px;height:30px}.menu>.btn{font-size:14px;padding:7px 11px}.menu nav{order:3;flex-basis:100%;justify-content:space-around;margin:0;height:47px}.bodygrid,.steps{grid-template-columns:1fr}.intro{padding:26px 0 23px}.intro p{max-width:90%}.intro svg{opacity:.3;right:-7%}.data .topline{gap:10px}.detail,.article{padding:20px}.chart{min-height:290px}.stats{padding:18px 0}.stats>div{padding:0 12px}.stats strong{font-size:23px}.stats small{display:block;margin:2px 0 0;font-size:13px}.results table{margin-top:5px}.graph,.results{padding:22px}.switch button{padding:10px 13px}.table td{padding:10px 0}.sliders{margin-top:10px}.topline{margin-bottom:14px}}
+@media(max-width:520px){.wrap{width:92%}body{font-size:16px}.intro p{max-width:100%;font-size:15px}.intro svg{display:none}h1{font-size:29px}.intro{padding:25px 0 21px}h2{font-size:19px}.topline .switch{width:100%}.switch button{flex:1;font-size:14px;padding:10px 5px}.switch button small{margin-left:6px;font-size:13px}.topline{gap:10px}.topline .chip{font-size:13px;margin-left:4px}.article,.graph,.results,.detail{padding:18px 16px}.chart{min-height:250px;margin-top:15px}.r-title{gap:10px}.legend{gap:11px}.legend span,.key{font-size:13px;gap:5px}.legend i,.key i{width:9px;height:9px}.track{gap:10px}.play{width:34px;height:34px}.stats{padding:14px 0}.stats>div{padding:0 10px}.stats .fine{font-size:12px}.stats strong{font-size:20px}.data .switch{display:grid;grid-template-columns:1fr 1fr}.data .switch button{padding:10px 5px}.eq{font-size:18px}.data .chart{min-height:215px}footer{align-items:flex-start;flex-wrap:wrap}.intro .fine{font-size:14px}.sliders{padding-top:15px}.brand{gap:8px}.article .row{flex-wrap:wrap;gap:7px}.article h2{margin:0 0 8px}.table td:first-child{font-size:14px}.stats small{font-size:12px}.graph .r-title h2{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:811px) and (max-height:950px){
+ .intro{padding:25px 0 21px}.intro p{margin-top:6px}.menu{min-height:65px}
+ .graph,.results{padding:20px 23px}.results .table :is(th,td){padding:10px 0}
+ .results .table{margin:6px 0 13px}.insight{padding:12px 15px}.handlink{margin-top:10px}
+ .sliders{padding-top:13px;margin-top:14px}.track{margin:6px 0 0}.chart{min-height:250px}
+ .stats{padding:13px 0;margin-bottom:14px}.stats strong{font-size:24px}.topline{margin-bottom:14px}
+}
+@media(min-width:811px) and (max-height:800px){
+ .menu{min-height:58px}.intro{padding:16px 0}.intro h1{font-size:32px}.intro p{margin-top:4px}
+ .graph,.results{padding:17px 21px}.results .table :is(th,td){padding:8px 0}
+ .sliders{margin-top:9px;padding-top:8px}.chart{min-height:228px}
+ .results .minor{margin-top:6px}.insight{font-size:14px;padding:11px 14px}.handlink{margin-top:7px}
+ .data .chart{min-height:205px}.stats strong{margin-top:1px}.stats{padding:10px 0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap menu">
+<a class="brand" href="#demo"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#9ebaff" d="M1 21 12 15V30L1 36Z"/><path fill="#527cf6" d="M12 12 23 6V25L12 31Z"/><path fill="#254fda" d="M23 6 34 0V19L23 25Z"/><path fill="#132f91" d="M23 25V6l3 17.4z"/></svg>课程采样实验室</a>
+<nav aria-label="演示导航"><button data-page="demo">手算对照</button><button data-page="data">全量实验</button><button data-page="math">公式推导</button></nav>
+<button class="btn" id="tex"><span data-icon="download"></span>下载 TeX</button>
+</div></header>
+<main class="wrap">
+<div class="intro"><h1 id="title"></h1><p id="subtitle"></p><svg viewBox="0 0 460 152" id="art" aria-hidden="true"></svg></div>
+<section id="demo">
+<div class="row topline"><div class="switch" id="cases"><button data-case="0">算例 A<small>稀有类是难例</small></button><button data-case="1">算例 B<small>稀有类是易例</small></button></div><span class="chip" id="proof"></span></div>
+<div class="bodygrid">
+<div class="surface graph">
+<div class="r-title"><h2>样本采样概率</h2><div class="legend"></div></div>
+<div class="chart" id="bars"></div>
+<div id="handControls"></div>
+</div>
+<aside class="surface results">
+<h2>结果对照</h2><p class="minor" id="condition"></p>
+<table class="table" id="metrics"></table>
+<div class="insight"><h3><span data-icon="bulb"></span><span id="findingTitle"></span></h3><p id="finding" aria-live="polite"></p></div>
+<button class="handlink" id="showwork"><span data-icon="book"></span>查看手算过程</button>
+</aside></div>
+<details class="surface detail" id="work"><summary><span id="worktitle"></span><span data-icon="chev"></span></summary><div id="derivation"></div></details>
+</section>
+<section class="data" id="data" hidden>
+<div class="row topline"><div class="switch" id="scenes"><button data-scene="random">随机关联</button><button data-scene="correlated">模拟项目关联</button><button data-scene="hard">稀有类集中于难例</button><button data-scene="easy">稀有类集中于易例</button></div>
+<button class="btn" id="csv"><span data-icon="download"></span>导出全部 CSV</button></div>
+<div class="stats surface" id="stats"></div>
+<div class="bodygrid">
+<div class="surface graph">
+<div class="r-title"><h2 id="curveTitle">平均难度</h2><label class="dropdown"><select id="variable" aria-label="选择曲线指标"><option value="mean_d">实际平均难度</option><option value="min_rel">最低相对曝光</option><option value="ess_frac">有效样本量占比</option></select><span data-icon="chev"></span></label></div>
+<div class="legend" style="margin-top:13px"></div>
+<div class="chart" id="lines"></div><div id="fullControls"></div>
+</div>
+<aside class="surface results"><h2>当前目标的三种子均值</h2><p class="minor" id="dataTarget"></p><table class="table" id="dataMetrics"></table>
+<div class="insight"><h3><span data-icon="bulb"></span>如何理解这些数据</h3><p id="dataNote"></p></div>
+</aside></div>
+<article class="surface article summary"><h2>全部 480 个目标点</h2><div class="scroll"><table id="allTable" class="table wide"></table></div>
+<p>经典方法最多达到全体均值，各种子约为 0.142 至 0.144。在 312 个高于各自均值的目标点上，经典方法只能开放全部样本。其余 168 个点的平均难度绝对误差为 0.00000281，其中 79 个达到曝光下限。</p>
+<p class="fine">曝光达标要求四个稀有类各自的采样概率至少达到均匀采样的 0.5 倍。逐点判断后再计数。此处没有训练检测器，也未评价医学图像检测精度。</p>
+</article>
+</section>
+<section id="math" hidden>
+<article class="surface article">
+<div class="row"><h2>经典课程学习如何选择样本</h2><button class="btn" id="sourceButton"><span data-icon="code"></span>查看 TeX</button></div>
+<p>按难度从低到高排序。训练开始时只在简单样本中均匀抽取，随后逐轮开放难例。同一难度的样本同时开放，避免原始排列影响结果。</p>
+<div class="steps"><div><h3>按轮次安排课程</h3><p>从初始比例 q₀ 开始，在 R 轮中线性增长到 1。若只有一轮则沿用初始比例。取整后至少保留一个样本，并补齐同难度样本。</p>
+<div class="eq">qᵣ = q₀ + (1 − q₀) · (r − 1) / (R − 1)<br>pᵢ = 1 / k &nbsp; (i ∈ Sₖ) ，其余为 0</div></div>
+<div><h3>按目标难度选择课程阶段</h3><p>保留原接口，枚举每个合法前缀 Sₖ 的平均难度 mₖ，选出与目标 t 最接近者。若误差相同，选更短的前缀。</p>
+<div class="eq">mₖ = (1 / k) ∑<sub>i ∈ Sₖ</sub> dᵢ<br>k* = min arg min<sub>k ∈ K</sub> |mₖ − t|</div></div></div>
+<h3>为什么经典方法会出现上限？</h3>
+<p>新加入的样本至少和已有样本的平均难度一样难，因此扩展前缀只能使均值升高或不变。取到全部样本后，均值便达到上限。经典课程只用类别标签检查曝光。</p>
+<div class="eq">mₖ₊₁ − mₖ = (d<sub>π(k+1)</sub> − mₖ) / (k + 1) ≥ 0</div>
+</article>
+<article class="surface article"><h2>对照方法与评价指标</h2>
+<p>设 A<sub>ic</sub> 表示样本 i 是否含类别 c，f 为各类别在均匀采样下的曝光概率。带覆盖约束的最大熵方法同时指定目标平均难度和逐类曝光下限，尽可能分散采样概率。</p>
+<div class="eq">max &nbsp; H(p) = −∑ᵢ pᵢ log pᵢ<br>p ≥ 0， ∑ᵢ pᵢ = 1， dᵀp = t， Aᵀp ≥ ρ f</div>
+<p>两种方法都使用相同的难度向量和指示矩阵。相对曝光 1 倍表示与均匀采样一致。有效样本量越大，抽样概率越分散。</p>
+<div class="eq">e = |dᵀp − t| &nbsp;&nbsp; L = min<sub>c</sub> (Aᵀp)<sub>c</sub> / f<sub>c</sub> &nbsp;&nbsp; ESS = 1 / ∑ᵢ pᵢ²</div>
+<div class="footline"><button class="btn solid" data-goto="0">算例 A 的手算过程</button><button class="btn" data-goto="1">算例 B 的手算过程</button></div>
+<p class="fine">课程安排参考 <a href="https://aclanthology.org/N19-1119/" target="_blank" rel="noopener">Platanios 等，NAACL 2019</a>。目标难度到前缀的映射用于本项目的接口适配。</p>
+</article>
+<details class="surface detail" id="source"><summary>完整 TeX 源码<span data-icon="chev"></span></summary><pre id="rawtex"></pre><button id="copy" class="btn">复制源码</button></details>
+</section>
+<footer><span>最优化方法 · 合成数据实验</span><a href="#math">模型与公式</a></footer>
+</main>
+<script>
+const DATA=__PAYLOAD__;
+function init(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const blue='#305dde',orange='#ed762c',ink='#283c60',light='#5a6e8d',grid='#dbe3f1';
+const icons={
+download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+bulb:'<path d="M9 17c0-3-4-3.5-4-8a7 7 0 0 1 14 0c0 4.5-4 5-4 8H9zm1 4h4m-5-12c0-1.6 1.4-3 3-3"/>',
+book:'<path d="M2 4c4-1 7-.5 10 2 3-2.5 6-3 10-2v15c-4-1-7-.5-10 2-3-2.5-6-3-10-2zM12 6v15"/>',
+code:'<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/>',
+reset:'<path d="M3.5 12a8.5 8.5 0 1 0 2-5.4L3.5 9m0-6v6h6"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.6 2.6L16 9"/>',
+chev:'<path d="m6 9 6 6 6-6"/>',
+play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',
+pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>'
+};
+function icon(n,w=18){return `<svg style="display:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" width="${w}" height="${w}" aria-hidden="true">${icons[n]}</svg>`}
+$$('[data-icon]').forEach(a=>a.innerHTML=icon(a.dataset.icon));
+$$('.legend').forEach(a=>a.innerHTML="<span><i></i>经典课程</span><span><i></i>覆盖约束</span>");
+let dots='';
+for(let j=0;j<11;j++)for(let i=0;i<37;i++){
+ let x=7+i*11+j*4,y=106+j*3.5-65*(i/36)-22*Math.sin(i*.21+j*.18)*Math.sin(i/36*Math.PI);
+ let opacity=Math.min(1,i/10)*(.26+.67*(j/10))*(.64+.36*i/36);
+ if(j===0||j===5||j===10) opacity=Math.min(1,opacity*1.6);
+ let marked=(i===8&&j===8)||(i===24&&j===4)||(i===32&&j===1)||(i===15&&j===2)||(i===29&&j===9);
+ dots+=`<circle cx="${x}" cy="${y}" r="${marked?4:1.25+1.45*i/36}" opacity="${marked?1:opacity}" fill="${marked?orange:blue}"/>`
+}
+$('#art').innerHTML=dots;
+let current=0,scene='correlated',page='',timer=null,mapped=[];
+const labels={random:'随机关联',correlated:'模拟项目关联',hard:'稀有类集中于难例',easy:'稀有类集中于易例'};
+const pages={demo:['经典课程学习与覆盖约束','调整目标难度，对比由易到难的经典课程和带覆盖约束的最大熵采样。'],data:['同一数据集上的对照实验','每组 19,552 个样本，覆盖 4 种场景、3 个随机种子与 40 个目标难度。'],math:['从课程进度到采样概率','使用同一组输入，对比经典课程学习和带覆盖约束的最大熵采样。']};
+const fmt=(x,n=2)=>(+x).toFixed(n),percent=x=>fmt(x*100,1)+'%',num=x=>String(+fmt(x,2));
+const txt=(x,y,t,size=14,fill=light,weight=400,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="${weight}">${t}</text>`;
+const line=(x,y,u,v,color=grid,dash='4 4',sw=1)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${color}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`;
+function svg(el,w,h,title,s){el.innerHTML=`<svg role="img" aria-label="${title}" viewBox="0 0 ${w} ${h}">${s}</svg>`}
+function pause(){
+ if(timer!==null)clearInterval(timer); timer=null;
+ $$('.play').forEach(b=>{b.innerHTML=icon('play');b.setAttribute('aria-label','播放难度变化')})
+}
+function controls(id,lo,hi,val,paint){
+ const el=$(id);
+ el.innerHTML=`<div class="sliders"><div class="row"><div class="pair"><strong>目标难度 <span class="math">t</span></strong><output class="value"></output></div>
+ <button class="textbtn">${icon('reset',16)}重置</button></div>
+ <div class="track"><button type="button" aria-label="播放难度变化" class="play">${icon('play')}</button><span class="lo">${fmt(lo/100)}</span><div class="rail"><input aria-label="目标难度" step="1" type="range" min="${lo}" max="${hi}" value="${val}"></div><span class="hi">${fmt(hi/100)}</span></div></div>`;
+ const slider=el.querySelector('input'),play=el.querySelector('.play');
+ function draw(){
+ let v=+slider.value; el.querySelector('output').textContent=fmt(v/100);
+ slider.setAttribute('aria-valuetext',fmt(v/100));
+ slider.style.background=`linear-gradient(to right,${blue} ${(v-lo)/(hi-lo)*100}%,#e3e9f4 0%)`;paint(v);
+ }
+ slider.oninput=()=>{pause();draw()};
+ el.querySelector('.textbtn').onclick=()=>{pause();slider.value=val;draw()};
+ play.onclick=()=>{
+ if(timer!==null){pause();return}
+ if(+slider.value===hi){slider.value=lo;draw()}
+ play.innerHTML=icon('pause');play.setAttribute('aria-label','暂停');
+ timer=setInterval(()=>{slider.value=+slider.value+1;draw();if(+slider.value>=hi)pause()},550);
+ };
+ draw()
+}
+function table(el,rows){
+ $(el).innerHTML='<thead><tr><th>指标</th><th><span class="key"><i></i>经典课程</span></th><th><span class="key"><i class="orange"></i>覆盖约束</span></th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+const tag=(ok)=>ok?'<span class="tag">达标</span>':'<span class="tag fail">未达标</span>';
+function bars(c,r){
+ const el=$('#bars'),w=el.clientWidth,h=el.clientHeight;
+ if(!w)return;
+ const n=c.d.length,small=w<430,f=small?12:14,l=small?38:49,bot=h-57,top=23,g=(w-l-4)/n,bw=Math.min(48,g*.30),gap=Math.min(8,g*.05);
+ let s=`<defs>${[blue,orange].map((color,k)=>`<linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${k?'#ff914c':'#4775f5'}"/><stop offset="1" stop-color="${color}"/></linearGradient>`).join('')}</defs>`;
+ const center=i=>l+g*(i+.5),rx=center(c.rare)-g*.44;
+ s+=`<rect x="${rx}" y="2" width="${g*.88}" height="${bot-2}" rx="9" fill="#fff8ee"/>`;
+ for(let i=0;i<=4;i++){let y=bot-(bot-top)*i/4;s+=line(l,y,w-2,y,grid,i?'4 4':'0')+txt(l-9,y+5,i*25+'%',f,light,450,'end')}
+ for(let i=0;i<n;i++){
+ let x=center(i),rare=i===c.rare;
+ for(let k=0;k<2;k++){
+ let p=(k?r.coverage:r.classic).p[i],y=bot-(bot-top)*p,a=x+(k?1:-1)*(gap+bw)/2;
+ const value=(p===0||Math.abs(p-1)<1e-9?fmt(p*100,0):fmt(p*100,1))+'%';
+ const off=small?Math.max(2, (f*3.1-gap-bw)/2):0;
+ const ly=small&&n===4&&k&&Math.abs(r.classic.p[i]-p)<.12?y-23:y-8;
+ s+=`<g><title>样本 ${i+1} · ${k?'覆盖约束':'经典课程'} ${value}</title><rect x="${a-bw/2}" y="${Math.min(y,bot-2)}" width="${bw}" height="${Math.max(2,bot-y)}" rx="${p===0?1:Math.min(5,(bot-y)/5)}" fill="url(#g${k})"/></g>`;
+ s+=txt(a+(k?off:-off),ly,value,small?(n===4?10.5:12):14,k?'#ba5415':'#244fc6',650)
+ }
+ const rf=small?12:14;
+ if(rare){
+ let rw=small?65:82;
+ s+=`<rect x="${x-rw/2}" y="${bot+9}" width="${rw}" height="23" rx="6" fill="#ffedd8"/>`+txt(x,bot+25,small?`稀有 S${i+1}`:`稀有样本 ${i+1}`,rf,'#a94f0d',650)
+ }else s+=txt(x,bot+25,`样本 ${i+1}`,rf,ink,600);
+ s+=txt(x,bot+47,'d = '+fmt(c.d[i]),f,light);
+ }
+ svg(el,w,h,'各样本的采样概率，经典课程 '+r.classic.p.map(percent).join('，')+'。覆盖约束 '+r.coverage.p.map(percent).join('，'),s)
+}
+function demoDraw(v){
+ const c=DATA.hand[current],r=c.grid[v-c.bounds[0]],a=r.classic,b=r.coverage,n=c.d.length,original=r.target===c.target;
+ bars(c,r);
+ $('#proof').className='chip'+(original?'':' sim');
+ $('#proof').innerHTML=original?icon('check')+'手算与程序结果一致':icon('code')+'参数演示 · 重置可回到原题';
+ $('#condition').textContent=`${n} 个样本 · 稀有类曝光下限为均匀采样的 0.5 倍`;
+ table('#metrics',[
+ ['实际平均难度',fmt(a.mean_d,3),fmt(b.mean_d,3)],['难度绝对误差',fmt(a.error,3),fmt(b.error,3)],
+ ['稀有类曝光',fmt(a.min_rel)+' 倍',fmt(b.min_rel)+' 倍'],
+ ['有效样本量',fmt(a.ess_frac*n),fmt(b.ess_frac*n)],
+ ['覆盖要求',tag(a.covered),tag(b.covered)]]);
+ let phrase='',label='';
+ if(!a.covered){
+ label='稀有难例没被选中';
+ phrase=`经典课程只开放前 ${a.support} 个样本。覆盖约束给样本 ${c.rare+1} 分配了 ${percent(b.p[c.rare])} 的概率，同时保持目标难度 ${fmt(r.target)}。`
+ }else if(a.mean_d<r.target-1e-8&&a.support===n){
+ label='全部开放仍达不到目标';
+ phrase=`经典课程已用到全部样本，平均难度最高为 ${fmt(a.mean_d)}。覆盖约束通过提高难例权重，把均值调到 ${fmt(r.target)}。`
+ }else if(a.error<1e-8){
+ label='两种方法同时达标';phrase=`实际平均难度均为 ${fmt(r.target)}，稀有样本的曝光也达到均匀抽样的 0.5 倍以上。`
+ }else{
+ label='课程阶段限制了难度精度';
+ phrase=`经典课程只能在不同前缀的均值之间选择，最近的是 ${fmt(a.mean_d)}。覆盖约束可以调整各样本的概率，达到 ${fmt(r.target)}。`
+ }
+ $('#findingTitle').textContent=label;$('#finding').textContent=phrase
+}
+function derivation(){
+ const c=DATA.hand[current],a=!current;
+ $('#worktitle').textContent=`算例 ${a?'A':'B'} 的手算与验证 · 原题 t = ${fmt(c.target)}`;
+ $('#derivation').innerHTML=`<p class="copytxt">难度 d = (${c.d.map(v=>fmt(v)).join(', ')})，只有样本 ${c.rare+1} 属于稀有类。令 x 为它的抽样概率，最低允许值为 0.5 / ${c.d.length} = ${a?'1/6':'1/8'}。</p>
+ <div class="steps"><div><h3>经典课程 · 选择最近前缀</h3><p>${a?'依次开放 1、2、3 个样本，得到平均难度 0、0.10、0.20。第二个阶段恰好达到目标，但稀有样本还没有加入。':'样本 3 和 4 难度相同，必须一起加入。可选阶段的平均难度为 0、0.08 和 0.20，全部开放时最接近目标 0.26。'}</p>
+ <div class="eq">${a?'p = (1/2, 1/2, 0)<br>L = 3 × 0 = 0，ESS = 2':'p = (1/4, 1/4, 1/4, 1/4)<br>L = 4 × 1/4 = 1，ESS = 4'}</div></div>
+ <div><h3>覆盖约束 · 用熵选择权重</h3><p>${a?'由均值约束得到 p₂ + 2p₃ = 1/2。令 p₃ = x，得到 p = (1/2 + x, 1/2 − 2x, x)。':'两个难例等权时熵最大。令 p₁ = x，联立均值与概率和约束，得到 p₂ = 3/8 − 2x，p₃ = p₄ = 5/16 + x/2。'}在下限处熵的导数为 ${a?'ln(1/4)':'ln(1/3)'}，严格小于零。由凹性，最优解就在下限。</p>
+ <div class="eq">${a?'p = (2/3, 1/6, 1/6)<br>L = 3 × 1/6 = 0.5，ESS = 2':'p = (1/8, 1/8, 3/8, 3/8)<br>L = 4 × 1/8 = 0.5，ESS = 3.2'}</div></div></div>
+ <div class="verdict">原题已通过独立手算值检查，概率向量误差不超过 10⁻⁹。拖动滑块仅改变上方图表。</div>`
+}
+function choose(i){
+ pause();current=i;const c=DATA.hand[i];$$('[data-case]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.case===i));
+ controls('#handControls',...c.bounds,Math.round(c.target*100),demoDraw);derivation()
+}
+function work(){const a=$('#work');a.open=true;a.scrollIntoView({block:'start',behavior:'smooth'})}
+$('#showwork').onclick=work;$$('[data-case]').forEach(b=>b.onclick=()=>choose(+b.dataset.case));
+
+
+const rows=DATA.csv.trim().split(/\r?\n/),keys=rows.shift().split(',');
+const raw=rows.map(line=>Object.fromEntries(line.split(',').map((x,i)=>[keys[i],['case','method'].includes(keys[i])?x:+x])));
+const get=(c,m)=>raw.filter(r=>(!c||r.case===c)&&r.method===m);
+const sum=(r,key)=>r.reduce((s,v)=>s+v[key],0),avg=(r,key)=>sum(r,key)/r.length;
+function curve(v){
+ const el=$('#lines'),w=el.clientWidth,h=el.clientHeight;if(!w)return;
+ const variable=$('#variable').value;
+ const isE=variable==='min_rel',isM=variable==='mean_d';
+ const vals=mapped.map(p=>p.map(r=>r[variable]));
+ const max=isM?.40:isE?Math.max(1.25,Math.ceil(Math.max(...vals.flat())*2)/2):1;
+ const l=47,r=w-13,t=16,b=h-38;
+ const x=i=>l+i/39*(r-l),y=f=>b-(b-t)*(isE?Math.asinh(4*f)/Math.asinh(4*max):f/max);
+ let s='';
+ const ticks=isE?[0,.25,.5,1,2,5,10,15,20].filter(k=>k<=max):Array.from({length:5},(_,i)=>i*max/4);
+ for(let tick of ticks)s+=line(l,y(tick),r,y(tick),grid,tick?'4 4':'0')+txt(l-9,y(tick)+5,isM?fmt(tick):isE?num(tick):num(tick*100)+'%',13,light,450,'end');
+ for(let i of [0,9,19,29,39])s+=txt(x(i),b+24,fmt((i+1)/100),13);
+ if(isE)s+=line(l,y(.5),r,y(.5),'#b64931','5 3',1.5);
+ const xx=x(v-1);
+ s+=line(xx,t,xx,b,'#8b9ebf','3 3',1.5);
+ for(let j of [1,0]){
+ const f=vals.map((p,i)=>`${x(i)},${y(p[j])}`).join(' ');
+ s+=`<polyline points="${f}" stroke="${j?orange:blue}" stroke-width="${j?4:3}" ${j?'':'stroke-dasharray="7 4"'} stroke-linejoin="round" fill="none"/>`;
+ }
+ for(let j of [1,0])s+=`<circle cx="${xx}" cy="${y(vals[v-1][j])}" r="${j?7:5}" fill="${j?orange:blue}" stroke="white" stroke-width="2"/>`;
+ svg(el,w,h,labels[scene]+'，目标平均难度从 0.01 到 0.40 的采样对比',s);
+ el.style.cursor='crosshair';el.onclick=e=>{const s=$('#fullControls input');s.value=Math.round(1+(e.clientX-el.getBoundingClientRect().left-l)/(r-l)*39);s.oninput()};
+ $('#curveTitle').textContent=isE?'稀有类曝光倍数':isM?'目标与实际难度':'有效样本量占比';
+ const [a,c]=mapped[v-1];$('#dataTarget').textContent=`目标难度 ${fmt(v/100)} · 曝光下限 0.5 倍`;
+ table('#dataMetrics',[
+ ['实际平均难度',fmt(a.mean_d,4),fmt(c.mean_d,4)],
+ ['难度绝对误差',a.error<.0001?'< 0.0001':fmt(a.error,4),'< 0.0001'],
+ ['最低相对曝光',fmt(a.min_rel)+' 倍',fmt(c.min_rel)+' 倍'],
+ ['有效样本量占比',percent(a.ess_frac),percent(c.ess_frac)],
+ ['覆盖达标次数',a.covered+' / 3',c.covered+' / 3']]);
+ $('#dataNote').textContent=(isM?'蓝色虚线在全体均值处达到上限，橙线沿目标难度上升。':isE?'红色虚线表示曝光下限。纵轴用反双曲正弦刻度，便于观察接近零的值。':'比例越高，分布越分散。均匀抽取全部样本时，这个比例为 100%。')+(a.covered===3?'当前三个种子下，两种方法均达到覆盖下限。':`当前经典课程有 ${3-a.covered} 个种子未通过覆盖检查。`)
+}
+function chooseScene(c){
+ pause();scene=c;
+ $$('[data-scene]').forEach(a=>a.setAttribute('aria-pressed',a.dataset.scene===c));
+ const classic=get(c,'classic'),me=get(c,'coverage');
+ mapped=Array.from({length:40},(_,i)=>[classic,me].map(arr=>{
+ const part=arr.filter(r=>r.target===(i+1)/100);
+ return {mean_d:avg(part,'mean_d'),error:avg(part,'error'),min_rel:avg(part,'min_rel'),ess_frac:avg(part,'ess_frac'),covered:sum(part,'covered')};
+ }));
+ $('#stats').innerHTML=[['经典课程覆盖达标',sum(classic,'covered'),'/ 120'],['覆盖约束达标',sum(me,'covered'),'/ 120'],['经典课程平均误差',fmt(avg(classic,'error'),4),'']].map(([k,v,u])=>`<div><div class="fine">${k}</div><strong>${v}<small>${u}</small></strong></div>`).join('');
+ const val=$('#fullControls input')?.value||10;
+ controls('#fullControls',1,40,10,curve);
+ const slider=$('#fullControls input');slider.value=val;slider.oninput()
+}
+$('#allTable').innerHTML='<thead><tr><th>场景</th><th>经典课程覆盖达标</th><th>覆盖约束达标</th><th>经典课程 ESS / n</th><th>覆盖约束 ESS / n</th></tr></thead><tbody>'+Object.keys(labels).concat('').map(c=>{
+ const a=get(c,'classic'),b=get(c,'coverage');
+ return `<tr><td>${labels[c]||'全部场景'}</td><td>${sum(a,'covered')} / ${a.length}</td><td>${sum(b,'covered')} / ${b.length}</td><td>${percent(avg(a,'ess_frac'))}</td><td>${percent(avg(b,'ess_frac'))}</td></tr>`
+}).join('')+'</tbody>';
+$$('[data-scene]').forEach(a=>a.onclick=()=>chooseScene(a.dataset.scene));
+$('#variable').onchange=()=>curve(+$('#fullControls input').value);
+function download(name,s,mime){
+ const url=URL.createObjectURL(new Blob([s],{type:mime})),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)
+}
+$('#tex').onclick=()=>download('main.tex',DATA.tex,'application/x-tex;charset=utf-8');
+$('#csv').onclick=()=>download('paired.csv','\ufeff'+DATA.csv,'text/csv;charset=utf-8');
+$('#rawtex').textContent=DATA.tex;
+$('#sourceButton').onclick=()=>{$('#source').open=true;$('#source').scrollIntoView({block:'start'})};
+$('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(DATA.tex);$('#copy').textContent='已复制'}
+ catch{const range=document.createRange();range.selectNodeContents($('#rawtex'));getSelection().removeAllRanges();getSelection().addRange(range);$('#copy').textContent='已选中，请手动复制'}
+ setTimeout(()=>$('#copy').textContent='复制源码',3000)
+};
+function go(p){
+ pause();page=Object.hasOwn(pages,p)?p:'demo';
+ $('#title').textContent=pages[page][0];$('#subtitle').textContent=pages[page][1];
+ $$('main>section').forEach(a=>a.hidden=a.id!==page);
+ $$('[data-page]').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));
+ if(page==='demo')choose(current);
+ if(page==='data')chooseScene(scene);
+ window.scrollTo({top:0,behavior:'instant'})
+}
+function jump(p){history.pushState(null,'','#'+p);go(p)}
+$$('[data-page]').forEach(b=>b.onclick=()=>jump(b.dataset.page));
+$$('[data-goto]').forEach(b=>b.onclick=()=>{current=+b.dataset.goto;jump('demo');work()});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+window.addEventListener('popstate',()=>go(location.hash.slice(1)));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+new ResizeObserver(()=>{if(page==='demo')demoDraw(+$('#handControls input').value);if(page==='data')curve(+$('#fullControls input').value)}).observe(document.querySelector('main'));
+go(location.hash.slice(1));
+}
+init();
+</script>
+</body>
+</html>
