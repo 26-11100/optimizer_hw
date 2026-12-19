@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \IfFontExistsTF{Microsoft YaHei}{\setmainfont{Microsoft YaHei}}{\setmainfont{FandolSong-Regular.otf}}
+  \XeTeXlinebreaklocale "zh"
+  \XeTeXlinebreakskip=0pt plus 1pt
+\fi
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{132B4E}
+\definecolor{deep}{HTML}{3054BD}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{deep}#1}\par}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\begin{document}
+\color{ink}
+{\LARGE\bfseries 由易到难的课程采样}\hfill 经典课程与覆盖约束\par
+\hrule
+\topic{先排序，再逐步开放样本}
+输入为难度 $d\in\R^n$、类别指示矩阵 $A\in\{0,1\}^{n\times C}$、目标平均难度 $t$ 和相对曝光下限 $\rho$。
+按 $d_{\pi_1}\le\cdots\le d_{\pi_n}$ 排序。同难度样本同时开放，合法的前缀长度为
+\[
+ K=\{j:1\le j<n,\ d_{\pi_j}<d_{\pi_{j+1}}\}\cup\{n\}.
+\]
+在 $R>1$ 轮训练中，按线性进度增加可见比例，默认 $q_0=0.6$。单轮采用 $q_0$。
+\[
+ q_r=q_0+(1-q_0)\frac{r-1}{R-1},\qquad
+ k_r=\min\{k\in K:k\ge\max(1,\lfloor nq_r\rfloor)\}.
+\]
+开放集合 $S_k=\{\pi_1,\ldots,\pi_k\}$ 内均匀采样。该分布也是限定支持集上的最大熵分布。
+\[
+ p_i^{(k)}=\frac{\mathbf 1\{i\in S_k\}}{k},\qquad
+ m_k=\sum_i p_i^{(k)}d_i=\frac1k\sum_{j=1}^k d_{\pi_j}.
+\]
+\topic{如何接入相同的目标难度接口}
+为配合已有接口，把目标映射到平均难度最接近的阶段。误差相同时选较短前缀。
+\[
+ k^*(t)=\min\operatorname*{arg\,min}_{k\in K}|m_k-t|,\qquad p^{\rm CL}=p^{(k^*(t))}.
+\]
+由 $m_{k+1}-m_k=(d_{\pi_{k+1}}-m_k)/(k+1)\ge0$，目标增加时开放集合只会扩大。
+经典方法的平均难度最多达到 $m_n=\bar d$。当 $t>\bar d$，最小误差为 $t-\bar d$。
+\topic{对照方法与共同指标}
+每类的均匀采样曝光为 $f_c=n^{-1}\sum_i A_{ic}>0$。经典方法只用类别评估结果。
+对照方法在求解时施加曝光下限。
+\begin{align*}
+ p^{\rm ME}&=\operatorname*{arg\,max}_{p\ge0} -\sum_i p_i\log p_i,
+ &\mathbf 1^\top p&=1,\quad d^\top p=t,\quad A^\top p\ge \rho f,\\
+ p_i^{\rm ME}&=\frac{\exp(\lambda d_i+(A\mu)_i)}
+ {\sum_j\exp(\lambda d_j+(A\mu)_j)},&\mu&\ge0 .
+\end{align*}
+上式的指数形式适用于存在有限对偶解的情形。共同评价难度误差、最低相对曝光与有效样本量。
+\[
+ e=|d^\top p-t|,\qquad L=\min_c\frac{(A^\top p)_c}{f_c},\qquad
+ \frac{\mathrm{ESS}}{n}=\frac1{n\sum_i p_i^2}.
+\]
+覆盖达标要求 $L\ge\rho$。支持集大小为 $k$ 的均匀分布满足 $\mathrm{ESS}=k$。
+
+\newpage
+{\LARGE\bfseries 两个手算对照}\hfill $\rho=1/2$\par
+\hrule
+两个算例均只有一个稀有类。令 $x$ 为唯一稀有样本的采样概率，故 $L=nx$。
+以下用自然对数计算熵，取 $0\log 0=0$。
+\topic{算例 A \quad 稀有类集中在难例}
+取 $d=(0,1/5,2/5)$，$A=(0,0,1)^\top$，$t=1/10$。三个前缀的均值为
+$0,1/10,1/5$，经典方法开放前两项。
+\[
+ p^{\rm CL}=(1/2,1/2,0),\qquad e=0,\quad L=0,\quad \mathrm{ESS}=2.
+\]
+对照方法需满足 $p_2+2p_3=1/2$。令 $p_3=x$，由概率和与覆盖下限可得
+\[
+ p=(1/2+x,1/2-2x,x),\qquad 1/6\le x\le1/4 .
+\]
+在下界处，$H'(x)=\log(p_2^2/(p_1p_3))=\log(1/4)<0$。熵沿该线段严格凹，故最优点在下界。
+\[
+ p^{\rm ME}=(2/3,1/6,1/6),\qquad e=0,\quad L=1/2,\quad \mathrm{ESS}=2.
+\]
+\topic{算例 B \quad 稀有类集中在易例}
+取 $d=(0,4/25,8/25,8/25)$，$A=(1,0,0,0)^\top$，$t=13/50$。
+末两项并列，合法前缀的均值为 $0,2/25,1/5$，经典方法开放全部样本。
+\[
+ p^{\rm CL}=(1/4,1/4,1/4,1/4),\qquad e=3/50,\quad L=1,\quad \mathrm{ESS}=4.
+\]
+由对称性和熵的严格凹性，最优解满足 $p_3=p_4$。令 $p_1=x$，联立约束可得
+\[
+ p=(x,3/8-2x,5/16+x/2,5/16+x/2),\qquad 1/8\le x\le 3/16 .
+\]
+在下界处，$H'(x)=\log(p_2^2/(p_1p_3))=\log(1/3)<0$。同理可得
+\[
+ p^{\rm ME}=(1/8,1/8,3/8,3/8),\qquad e=0,\quad L=1/2,\quad
+ \mathrm{ESS}=16/5 .
+\]
+\topic{同一组合成数据上的复核}
+每组含 19,552 个样本。四个场景、三个种子各扫描 $t=0.01,0.02,\ldots,0.40$。
+经典方法在 480 个点中有 391 个达到曝光下限，对照方法为 480 个。
+其中 312 个目标高于样本均值。在其余 168 个点上，经典方法的平均绝对误差约为
+$2.81\times10^{-6}$，有 79 个达到曝光下限。此处评价单次抽样分布，未测量检测精度。
+
+{\footnotesize 课程设计参考 Platanios et al. (2019), Competence-based Curriculum Learning for Neural Machine Translation, NAACL, doi:10.18653/v1/N19-1119。按目标选择前缀为本实验的接口适配。}
+\end{document}
