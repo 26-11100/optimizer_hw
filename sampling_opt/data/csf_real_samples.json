@@ -1,0 +1,370 @@
+{
+ "desc": "CSF val 真实样例（按难度排序等距抽取 30 张）",
+ "samples": [
+  {
+   "stem": "000454_X2_Y6_0_2",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "005416_focus_22_56_163815_67863",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "006311_focus_34_101_162825_134942",
+   "d": 0.0,
+   "n_boxes": 6,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "007406_focus_54_45_164870_213459",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "008412_focus_34_95_161665_42267",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "009367_focus_54_98_163910_22196",
+   "d": 0.0,
+   "n_boxes": 2,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "010282_focus_62_34_162955_86832",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "011377_focus_41_52_161675_39122",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "012342_focus_38_49_160400_132610",
+   "d": 0.0,
+   "n_boxes": 2,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "013470_focus_50_39_163415_64746",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "015011_focus_56_85_163170_66675",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "017541_focus_50_84_162070_193802",
+   "d": 0.0,
+   "n_boxes": 6,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "019212_focus_62_98_162785_84408",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "020226_focus_44_45_163475_241255",
+   "d": 0.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "017226_focus_46_62_162120_218029",
+   "d": 0.0526,
+   "n_boxes": 9,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "016079_focus_28_77_162020_167684",
+   "d": 0.0909,
+   "n_boxes": 5,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "001597_X2_Y3",
+   "d": 0.1186,
+   "n_boxes": 27,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    5
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "011558_focus_45_8_161635_209814",
+   "d": 0.1429,
+   "n_boxes": 3,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "002421_X3_Y9_0_0",
+   "d": 0.1717,
+   "n_boxes": 43,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    0,
+    1,
+    2,
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "008994_focus_57_19_162170_147097",
+   "d": 0.2,
+   "n_boxes": 2,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "004213_focus_35_38_162470_759807",
+   "d": 0.2143,
+   "n_boxes": 24,
+   "n_pathogen": 24,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    10
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "002463_X0_Y9",
+   "d": 0.2593,
+   "n_boxes": 32,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "004115_focus_32_52_162480_505785",
+   "d": 0.3333,
+   "n_boxes": 19,
+   "n_pathogen": 19,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    10
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "010280_focus_62_29_162955_67872",
+   "d": 0.3333,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "015327_focus_29_71_163285_231940",
+   "d": 0.3333,
+   "n_boxes": 2,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "000155_X0_Y5",
+   "d": 0.4595,
+   "n_boxes": 13,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    5
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "019591_focus_49_25_163540_114000",
+   "d": 0.5,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "004992_focus_26_84_164250_226720",
+   "d": 0.6842,
+   "n_boxes": 13,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    0,
+    2
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "000111_X2_Y8",
+   "d": 1.0,
+   "n_boxes": 197,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    1,
+    13
+   ],
+   "has_rare_img": false
+  },
+  {
+   "stem": "020235_focus_47_32_163435_332941",
+   "d": 1.0,
+   "n_boxes": 1,
+   "n_pathogen": 0,
+   "n_bacteria": 0,
+   "n_fungus": 0,
+   "classes": [
+    13
+   ],
+   "has_rare_img": false
+  }
+ ]
+}

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>受限取样优化 · 测试网页（4 窗口）</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b26; --panel2:#1b2230; --line:#2a3446;
+    --fg:#e6edf7; --dim:#8b98ad; --c1:#4fa8ff; --c2:#ffb86b; --c3:#57e389;
+    --bandC:rgba(87,227,137,.13); --bandH:rgba(79,168,255,.12);
+    --ok:#57e389; --bad:#ff7a7a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px}
+  header{position:sticky;top:0;z-index:9;background:#10151f;border-bottom:1px solid var(--line);
+         padding:10px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+  header h1{font-size:18px;margin:0 8px 0 0;color:#ffd54d}
+  header .sub{color:var(--dim);font-size:12px}
+  .ctl{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
+       border-radius:8px;padding:4px 10px}
+  .ctl label{color:var(--dim);font-size:12px;white-space:nowrap}
+  .ctl input[type=range]{width:96px}
+  .ctl output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:#ffd54d;font-size:12px}
+  .ctl select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
+  .btn{border:none;border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:bold;
+       font-family:inherit;color:#0d1117}
+  .btn.play{background:var(--c3)} .btn.reset{background:#ffd54d}
+  .btn.sample{background:#2a3446;color:var(--fg)}
+  .btn.active{outline:2px solid #ffd54d}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 18px 26px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+  #p4{grid-column:1/-1}   /* 几何体窗口横跨整行 */
+  #pData{grid-column:1/-1}
+  .panel h2{font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tag{font-size:11px;padding:1px 8px;border-radius:10px;color:#0d1117;font-weight:bold}
+  .panel .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}
+  .panel .desc{color:var(--dim);font-size:12px;margin:2px 0 6px}
+  canvas{background:#0d1320;border:1px solid var(--line);border-radius:8px;max-width:100%}
+  .chips{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .chip{font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+  .chip b{color:#ffd54d;font-variant-numeric:tabular-nums}
+  .chip.ok b{color:var(--ok)} .chip.bad b{color:var(--bad)}
+  .twocol{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .legend{font-size:11px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+  #banner{display:none;background:#3a1515;border:1px solid #7a2f2f;color:#ffb3b3;border-radius:10px;
+          padding:8px 14px;margin:4px 18px 0;font-size:13px}
+  #banner.show{display:block}
+  @media (max-width:1000px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>受限取样优化</h1>
+  <span class="sub">决策变量 q=(q易,q中,q难) · 目标 病原体覆盖率 c(n)=1−e^(−n·Σqⱼpⱼ/P) · 约束 C1预算 n≤B / C2覆盖 c≥ρ / C3难度熵 H≥h_min</span>
+  <div class="ctl"><label>预算 B</label><input id="inB" type="range" min="0.5" max="2.0" step="0.1" value="1.0"><output id="outB">1.0</output></div>
+  <div class="ctl"><label>覆盖下限 ρ</label><input id="inRho" type="range" min="0.2" max="0.95" step="0.05" value="0.5"><output id="outRho">0.50</output></div>
+  <div class="ctl"><label>熵下限 h_min</label><input id="inHmin" type="range" min="0.05" max="0.95" step="0.05" value="0.45"><output id="outHmin">0.45</output></div>
+  <div class="ctl"><label>M2 阶段点</label><input id="inSplit" type="range" min="0.3" max="0.6" step="0.05" value="0.4"><output id="outSplit">0.40</output></div>
+  <div class="ctl"><label>数据参数</label><select id="inData"><option value="real" selected>CSF真实(val)</option><option value="illus">示意</option></select></div>
+  <div class="ctl"><label>种子</label><select id="inSeed"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+  <div class="ctl"><label>速度</label><input id="inSpeed" type="range" min="0.2" max="2" step="0.2" value="0.7"><output id="outSpeed">0.7</output></div>
+  <button id="btnPlay" class="btn play">▶ 播放</button>
+  <button id="btnReset" class="btn reset">⟲ 一键重置</button>
+  <button class="btn sample" data-sample="1">样例1 默认</button>
+  <button class="btn sample" data-sample="2">样例2 熵约束卡住基线</button>
+  <button class="btn sample" data-sample="3">样例3 无可行解</button>
+</header>
+
+<div id="banner">⚠ 当前参数下到预算耗尽仍无方法同时满足三条约束（可行域为空）——请降低 ρ、降低 h_min 或增大预算 B。</div>
+<div id="dsrc" style="padding:2px 18px;font-size:12px;color:#8b98ad">数据：<b style="color:#ffd54d">CSF val 真实</b>（1982 图 / 33,633 框；真实难度分 d=1−F1，均值 0.186±0.260；按 d 分位 70/20/10 分三桶：每图病原体框数期望 = 1.596 / 3.592 / 44.33；最难 10% 样本含 70.7% 病原体标注，真菌 100%）</div>
+
+<main>
+  <!-- ============ 窗口 1：方法 1 均匀采样 ============ -->
+  <section class="panel" id="p1">
+    <h2>窗口 1 · 方法 1：均匀采样（基线） <span class="tag" style="background:var(--c1)">M1</span></h2>
+    <div class="desc">取样比例恒等于数据占比 q=(0.70,0.20,0.10)，不随样本量调整。覆盖率线性起步，达标慢。</div>
+    <canvas id="cv1" width="560" height="252"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--c1)"></i>覆盖率 c(n)</span>
+      <span><i style="background:#b07cff"></i>难度熵 H(n)</span>
+      <span><i style="background:var(--bandC)"></i>可行带 c≥ρ</span>
+      <span><i style="background:var(--bandH)"></i>可行带 H≥h_min</span>
+      <span><i style="background:var(--bad)"></i>约束违反</span>
+    </div>
+    <div class="chips" id="chips1"></div>
+  </section>
+
+  <!-- ============ 窗口 2：方法 2 课程采样 ============ -->
+  <section class="panel" id="p2">
+    <h2>窗口 2 · 方法 2：课程采样 SEC <span class="tag" style="background:var(--c2)">M2</span></h2>
+    <div class="desc">三阶段「易→中→难」（切换点见顶部滑杆）。前期只抽易档：病原体被饿死，且熵掉出可行带。</div>
+    <canvas id="cv2" width="560" height="252"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--c2)"></i>覆盖率 c(n)</span>
+      <span><i style="background:#b07cff"></i>难度熵 H(n)</span>
+      <span><i style="background:var(--bandC)"></i>可行带 c≥ρ</span>
+      <span><i style="background:var(--bandH)"></i>可行带 H≥h_min</span>
+      <span><i style="background:var(--bad)"></i>约束违反</span>
+    </div>
+    <div class="chips" id="chips2"></div>
+  </section>
+
+  <!-- ============ 窗口 3：方法 3 熵调控约束取样 ============ -->
+  <section class="panel" id="p3">
+    <h2>窗口 3 · 方法 3：熵调控约束取样（本组） <span class="tag" style="background:var(--c3)">M3</span></h2>
+    <div class="desc">q(α)=α·e难+(1−α)·u，取最大 α 使 H≥h_min（二分≈投影回可行域）。熵全程压在下限，覆盖率最快达标。</div>
+    <canvas id="cv3" width="560" height="252"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--c3)"></i>覆盖率 c(n)</span>
+      <span><i style="background:#b07cff"></i>难度熵 H(n)</span>
+      <span><i style="background:var(--bandC)"></i>可行带 c≥ρ</span>
+      <span><i style="background:var(--bandH)"></i>可行带 H≥h_min</span>
+      <span><i style="background:var(--bad)"></i>约束违反</span>
+    </div>
+    <div class="chips" id="chips3"></div>
+  </section>
+
+  <!-- ============ 窗口 4：方法 4 理论课程（Theorem 4.1） ============ -->
+  <section class="panel" id="pM4">
+    <h2>窗口 4 · 方法 4：理论课程（Theorem 4.1） <span class="tag" style="background:#ff7ad9">M4</span></h2>
+    <div class="desc">MMedAgent-RL 定理 4.1：把一次大跳拆成 易→中→难 三阶段、逐阶段 SGD + 热启动；每阶段样本量满足 Rademacher 条件 R_n(Π)≤ε₁/4；总迭代 K_cl=Ω((1/μη)·Σ log(L2²‖θ*_j−θ*_{j+1}‖²/(με₁)))。本页实现：每阶段占 1/3 预算，阶段内取熵约束最优解（沿用 M3 的 h_min）。</div>
+    <canvas id="cv4" width="560" height="252"></canvas>
+    <div class="legend">
+      <span><i style="background:#ff7ad9"></i>覆盖率 c(n)</span>
+      <span><i style="background:#b07cff"></i>难度熵 H(n)</span>
+      <span><i style="background:var(--bandC)"></i>可行带 c≥ρ</span>
+      <span><i style="background:var(--bandH)"></i>可行带 H≥h_min</span>
+      <span><i style="background:var(--bad)"></i>约束违反</span>
+    </div>
+    <div class="chips" id="chipsM4"></div>
+  </section>
+
+  <!-- ============ 窗口 5：约束几何体 + 统计向量 ============ -->
+  <section class="panel" id="p4">
+    <h2>窗口 5 · 约束几何体与统计向量
+      <span class="tag" style="background:#b07cff">长宽高 = 三约束</span>
+      <span class="ctl" style="margin-left:auto">
+        <label>几何体方法</label>
+        <select id="inGeom">
+          <option value="M1">M1 均匀</option>
+          <option value="M2">M2 课程SEC</option>
+          <option value="M3" selected>M3 本组</option>
+          <option value="M4">M4 理论课程</option>
+        </select>
+      </span>
+    </h2>
+    <div class="desc">左：几何体——长=预算利用率 b（≤1）、宽=覆盖率 c（≥ρ）、高=难度熵 H（≥h_min），边缘色=该约束是否满足（绿=满足/红=违反），轴上阴影带=可行区间。右：三个统计量向量（预算 b / 覆盖 c / 熵 H），箭头长度=当前值、随样本量增长；阴影带=可行区间，虚线=阈值。</div>
+    <div class="twocol">
+      <canvas id="cvBox" width="520" height="380"></canvas>
+      <canvas id="cvVec" width="380" height="380"></canvas>
+    </div>
+    <div class="chips" id="chips4"></div>
+  </section>
+
+  <!-- ============ 真实数据样例 + Theorem 4.1 理论量 ============ -->
+  <section class="panel" id="pData">
+    <h2>CSF 真实数据样例（val，真实难度分）与 Theorem 4.1 理论量</h2>
+    <div class="desc">数据来源：data/csf_real_params.json（CSF val 标注 1982 图 / 33,633 框 + local_scores_val 逐图难度分 d=1−F1）。下表 10 行为真实样例（按难度与病原体类型挑选）。</div>
+    <div class="twocol">
+      <table style="border-collapse:collapse;font-size:12px">
+        <thead><tr style="color:#8b98ad">
+          <th style="text-align:left;padding:2px 6px">图像 stem</th><th>d=1−F1</th><th>框数</th><th>病原体框</th><th>细菌</th><th>真菌</th><th style="text-align:left">类别索引</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>000491_X2_Y9_2_0</td><td>0.000</td><td>4</td><td>0</td><td>0</td><td>0</td><td>[13]</td></tr>
+          <tr><td>014710_focus_57_14_162790_69047</td><td>0.000</td><td>1</td><td>0</td><td>0</td><td>0</td><td>[13]</td></tr>
+          <tr><td>006638_focus_37_67_164045_407359</td><td>0.115</td><td>28</td><td>0</td><td>0</td><td>0</td><td>[13]</td></tr>
+          <tr><td>001222_X3_Y4_3_1</td><td>0.306</td><td>32</td><td>0</td><td>0</td><td>0</td><td>[0,1,2,3,4,5]</td></tr>
+          <tr><td>004628_X4_Y6</td><td>0.966</td><td>233</td><td>55</td><td>1</td><td>54</td><td>[0,1,2,5,7,8,9,11]</td></tr>
+          <tr><td>002968_X9_Y4</td><td>0.996</td><td>2860</td><td>2860</td><td>0</td><td>2860</td><td>[11]</td></tr>
+          <tr><td>006404_focus_28_92_163225_80630</td><td>0.000</td><td>1</td><td>1</td><td>1</td><td>0</td><td>[9]</td></tr>
+          <tr><td>006473_focus_54_115_163295_50909</td><td>1.000</td><td>3</td><td>3</td><td>3</td><td>0</td><td>[9]</td></tr>
+          <tr><td>020200_focus_31_79_163495_645644</td><td>1.000</td><td>1</td><td>0</td><td>0</td><td>0</td><td>[13]</td></tr>
+          <tr><td>020235_focus_47_32_163435_332941</td><td>1.000</td><td>1</td><td>0</td><td>0</td><td>0</td><td>[13]</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:12px;color:#8b98ad;line-height:1.75;max-width:560px">
+        <b style="color:#ffd54d">Theorem 4.1（MMedAgent-RL §4）</b><br>
+        K_cl(J) = (1/μη) Σ<sub>j=0..J−1</sub> log(L₂²‖θ*_j−θ*_{j+1}‖²/(με₁))，K_rg = (1/μη) log(L₂²‖θ*_0−θ*_rg‖²/(με₁))<br>
+        真实 val 阶段向量（16 维：均分 d + 14 类框占比 + 稀有类图占比），μ=η=L₂=1，ε₁=0.01：<br>
+        K_rg（J=1）= <b>2.987</b>；K_cl：J=2 <b>8.759</b>、J=3 <b>11.402</b>、J=4 11.196、J=5 10.733、J=6 11.274（J≥7 近零距离退化）<br>
+        δ = ‖θ*_rg − θ*_J‖ = <b>0.3729</b>（标准 SGD 的总体最优与目标最优的解差距）；Rademacher 要求每阶段 n_j ≥ n_min=(4B₁/ε₁)²= <b>160000</b>（B₁=1，ε₁=0.01）→ J_max=⌊B/n_min⌋<br>
+        真实数据结论（B=1, ρ=0.5, h_min=0.45）：M3 达标 <b>≈11%B</b>；M1 ≈69.5%B；M2 ≈68.8%B；M4 ≈68.8%B（M4 课程先易后难，覆盖率指标不利，但满足定理的收敛结构）。
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ================= 与 Python sim.py 同一套公式 ================= */
+const S = [0.70, 0.20, 0.10];            // 各难度档数据占比（真实 val 按 d 分位 70/20/10 构造，≈0.700/0.200/0.100）
+const PJ0 = [0.01, 0.05, 0.87];          // 示意：各档病原体密度（最难档承载约 84% 病原体标注，锚定实测 87%）
+const REAL_W = [1.5964, 3.5920, 44.3283]; // CSF val 真实：各难度档“每图病原体框数”期望
+let DATA_MODE = 'real';                  // 'real' = CSF val 真实；'illus' = 示意
+
+function pjFor(seed){                    // 真实：用精确 W；示意：加 ±5% 种子扰动演示稳定性
+  if(DATA_MODE === 'real') return REAL_W.slice();
+  const k = [Math.sin(seed*3.1), Math.sin(seed*7.7+1), Math.sin(seed*13.3+2)];
+  return PJ0.map((p,j)=> p * (1 + 0.05*k[j]));
+}
+function entropy(q){
+  let s = 0; for(const v of q){ if(v>1e-12) s += v*Math.log(v); }
+  return -s/Math.log(3);
+}
+function qUniform(){ return S.slice(); }
+function qSec(n, split, B){
+  if(n < split * B) return [0.90,0.08,0.02];
+  if(n < (split + 0.3) * B) return [0.15,0.65,0.20];
+  return [0.05,0.15,0.80];
+}
+let _alphaCache = {};
+function alphaStar(hmin){                // 二分：max α s.t. H(α·e + (1−α)·u) ≥ h_min（按 h_min 缓存）
+  const key = hmin.toFixed(4);
+  if(_alphaCache[key] !== undefined) return _alphaCache[key];
+  let lo=0, hi=1;
+  for(let i=0;i<64;i++){
+    const mid=(lo+hi)/2;
+    const q=[ (1-mid)/3, (1-mid)/3, mid+(1-mid)/3 ];
+    if(entropy(q) >= hmin) lo=mid; else hi=mid;
+  }
+  _alphaCache[key] = lo;
+  return lo;
+}
+function qOurs(hmin){                    // M3：熵调控约束（本组）——朝难档投影
+  const a=alphaStar(hmin);
+  return [ (1-a)/3, (1-a)/3, a+(1-a)/3 ];
+}
+function qTheo(n, p){                    // M4：Theorem 4.1 理论课程——三阶段热启动 + 每阶段熵约束
+  const j = Math.min(2, Math.floor((n / p.B) * 3));
+  const a = alphaStar(p.hmin);
+  const q = [ (1-a)/3, (1-a)/3, (1-a)/3 ];
+  q[j] += a;
+  return q;
+}
+function coverage(n, q, PJ){
+  const P = S.reduce((s,sj,j)=> s+sj*PJ[j], 0);
+  const r = q.reduce((s,qj,j)=> s+qj*PJ[j], 0) / P;
+  return 1 - Math.exp(-n*r);
+}
+function covCum(n, mKey, PJ){
+  /* 沿路径积分：c(n)=1-exp(-∫₀ⁿ r(q(t)) dt) —— q 随样本量变化时的正确轨迹 */
+  const PT = S.reduce((s,sj,j)=> s+sj*PJ[j], 0);
+  const steps=60, dt=n/steps;
+  let acc=0;
+  for(let i=0;i<steps;i++){
+    const t=(i+0.5)*dt;
+    const q=METHODS[mKey].c(t, P);
+    for(let j=0;j<3;j++) acc += q[j]*PJ[j]/PT;
+  }
+  return 1 - Math.exp(-acc*dt);
+}
+const METHODS = {
+  M1: { name:'M1 均匀', c: (n,p)=> qUniform(),    col:'#4fa8ff' },
+  M2: { name:'M2 课程', c: (n,p)=> qSec(n,p.split,p.B), col:'#ffb86b' },
+  M3: { name:'M3 本组', c: (n,p)=> qOurs(p.hmin),  col:'#57e389' },
+  M4: { name:'M4 理论课程', c: (n,p)=> qTheo(n,p), col:'#ff7ad9' },
+};
+
+/* ================= 状态 ================= */
+const P = { B:1.0, rho:0.50, hmin:0.45, split:0.40, seed:1, speed:0.7 };
+let n = 0;            // 当前样本量
+let playing = false;
+let lastT = 0;
+
+/* ================= 输入绑定 ================= */
+const $ = id => document.getElementById(id);
+function bindSlider(id, outId, key, fmt){
+  $(id).addEventListener('input', e=>{
+    P[key] = parseFloat(e.target.value);
+    $(outId).textContent = fmt(P[key]);
+    redraw();
+  });
+}
+bindSlider('inB','outB','B', v=>v.toFixed(1));
+bindSlider('inRho','outRho','rho', v=>v.toFixed(2));
+bindSlider('inHmin','outHmin','hmin', v=>v.toFixed(2));
+bindSlider('inSplit','outSplit','split', v=>v.toFixed(2));
+bindSlider('inSpeed','outSpeed','speed', v=>v.toFixed(1));
+$('inSeed').addEventListener('change', e=>{ P.seed = parseInt(e.target.value); redraw(); });
+$('inData').addEventListener('change', e=>{
+  DATA_MODE = e.target.value;
+  document.getElementById('dsrc').innerHTML = (DATA_MODE === 'real')
+    ? '数据：<b style="color:#ffd54d">CSF val 真实</b>（1982 图 / 33,633 框；真实难度分 d=1−F1，均值 0.186±0.260；按 d 分位 70/20/10 分三桶：每图病原体框数期望 = 1.596 / 3.592 / 44.33；最难 10% 样本含 70.7% 病原体标注，真菌 100%）'
+    : '数据：<b style="color:#ffd54d">示意参数</b>（S=[0.70,0.20,0.10]，病原体密度 [0.01,0.05,0.87]，最难档含约 84% 病原体标注，锚定实测 87%）';
+  redraw();
+});
+$('inGeom').addEventListener('change', ()=>redraw());
+$('btnPlay').addEventListener('click', ()=>{ playing=!playing; $('btnPlay').textContent = playing?'⏸ 暂停':'▶ 播放'; });
+$('btnReset').addEventListener('click', resetAll);
+
+function setControl(id, outId, key, val, fmt){
+  $(id).value = val; $(outId).textContent = fmt(val); P[key] = val;
+}
+const SAMPLES = {
+  1: ()=>{ setControl('inB','outB','B',1.0, v=>v.toFixed(1)); setControl('inRho','outRho','rho',0.5, v=>v.toFixed(2));
+           setControl('inHmin','outHmin','hmin',0.45, v=>v.toFixed(2)); setControl('inSplit','outSplit','split',0.4, v=>v.toFixed(2));
+           $('inSeed').value='1'; P.seed=1; },
+  2: ()=>{ setControl('inB','outB','B',1.0, v=>v.toFixed(1)); setControl('inRho','outRho','rho',0.5, v=>v.toFixed(2));
+           setControl('inHmin','outHmin','hmin',0.75, v=>v.toFixed(2)); setControl('inSplit','outSplit','split',0.4, v=>v.toFixed(2)); },
+  3: ()=>{ setControl('inB','outB','B',0.5, v=>v.toFixed(1)); setControl('inRho','outRho','rho',0.99, v=>v.toFixed(2));
+           setControl('inHmin','outHmin','hmin',0.45, v=>v.toFixed(2)); setControl('inSplit','outSplit','split',0.4, v=>v.toFixed(2)); },
+};
+document.querySelectorAll('.btn.sample').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.btn.sample').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    SAMPLES[parseInt(b.dataset.sample)]();
+    n = 0; playing = false; $('btnPlay').textContent='▶ 播放';
+    redraw();
+  });
+});
+function resetAll(){
+  SAMPLES[1](); n = 0; playing = false; $('btnPlay').textContent='▶ 播放';
+  $('inGeom').value='M3';
+  $('inData').value='real'; DATA_MODE='real';
+  document.querySelectorAll('.btn.sample').forEach(x=>x.classList.remove('active'));
+  redraw();
+}
+
+/* ================= 画布工具 ================= */
+function prep(cv){
+  const dpr = window.devicePixelRatio || 1;
+  if(!cv._lw){ cv._lw = cv.width; cv._lh = cv.height; }   // 首次记录逻辑尺寸（属性值）
+  const w = cv._lw, h = cv._lh;
+  if(cv.style.width !== w + 'px') cv.style.width = w + 'px';   // 固定 CSS 尺寸，切断“属性 ↔ 显示”反馈环
+  if(cv.style.height !== h + 'px') cv.style.height = h + 'px';
+  if(cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return [ctx, w, h];
+}
+
+/* ================= 方法面板绘制 ================= */
+function drawPanel(mKey, cvId, chipsId){
+  const cv = $(cvId);
+  const [ctx, W, H] = prep(cv);
+  const PJ = pjFor(P.seed);
+  const M = METHODS[mKey];
+  const L=44, R=14, T=16, Bt=30;
+  const plotW = W-L-R, plotH = H-T-Bt;
+  const xMax = Math.max(P.B, 1.0);
+  const X = v => L + (v/xMax)*plotW;
+  const Y = v => T + (1-v)*plotH;
+
+  // 阴影可行带
+  ctx.fillStyle = 'rgba(87,227,137,.13)';
+  ctx.fillRect(X(P.rho), T, X(Math.min(1.05,P.B>1?1.05:P.B))-X(P.rho), plotH);
+  ctx.fillStyle = 'rgba(79,168,255,.10)';
+  ctx.fillRect(L, Y(P.hmin), plotW, Y(P.hmin)-Y(1.0));
+
+  // 坐标轴
+  ctx.strokeStyle='#2a3446'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,T+plotH); ctx.lineTo(L+plotW,T+plotH); ctx.stroke();
+  ctx.fillStyle='#8b98ad'; ctx.font='11px "Microsoft YaHei UI"';
+  for(let x=0;x<=xMax+1e-9;x+=xMax/4){
+    const px = X(x);
+    ctx.fillText(x.toFixed(1), px-8, T+plotH+16);
+    ctx.strokeStyle='rgba(42,52,70,.5)'; ctx.beginPath(); ctx.moveTo(px,T+plotH); ctx.lineTo(px,T+plotH+4); ctx.stroke();
+  }
+  for(let y=0;y<=1.0001;y+=0.25){
+    const py=Y(y); ctx.fillText(y.toFixed(2), 6, py+4);
+    ctx.strokeStyle='rgba(42,52,70,.5)'; ctx.beginPath(); ctx.moveTo(L-4,py); ctx.lineTo(L,py); ctx.stroke();
+  }
+  ctx.fillStyle='#8b98ad';
+  ctx.fillText('样本量 n / 预算 B', L+plotW/2-52, H-6);
+  ctx.save(); ctx.translate(12, T+plotH/2+38); ctx.rotate(-Math.PI/2);
+  ctx.fillText('统计量（覆盖率 c / 难度熵 H）', 0, 0); ctx.restore();
+
+  // 可行性线
+  ctx.setLineDash([5,4]); ctx.lineWidth=1.2;
+  ctx.strokeStyle='rgba(87,227,137,.8)'; ctx.beginPath(); ctx.moveTo(X(P.rho),T); ctx.lineTo(X(P.rho),T+plotH); ctx.stroke();
+  ctx.strokeStyle='rgba(79,168,255,.8)'; ctx.beginPath(); ctx.moveTo(L,Y(P.hmin)); ctx.lineTo(L+plotW,Y(P.hmin)); ctx.stroke();
+  ctx.setLineDash([]);
+  // 预算线（B>1 时）
+  if(P.B>1){
+    ctx.strokeStyle='rgba(255,122,122,.6)'; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(X(1),T); ctx.lineTo(X(1),T+plotH); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#ff7a7a'; ctx.fillText('预算上限', X(1)+3, T+12);
+  }
+
+  // 曲线
+  const N=160;
+  const cArr=[], hArr=[];
+  for(let i=0;i<=N;i++){
+    const nn = (n/N)*i;
+    cArr.push(covCum(nn, mKey, PJ));
+    hArr.push(entropy(M.c(nn, P)));
+  }
+  const PX = i => X((n/N)*i);
+  ctx.lineWidth=2.2;
+  ctx.strokeStyle=M.col; ctx.beginPath();
+  for(let i=0;i<=N;i++){ const px=PX(i), py=Y(cArr[i]); i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+  ctx.stroke();
+  ctx.strokeStyle='#b07cff'; ctx.beginPath();
+  for(let i=0;i<=N;i++){ const px=PX(i), py=Y(hArr[i]); i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+  ctx.stroke();
+
+  // 当前值点 + 采样检查点
+  const cur = n>=1e-9 ? { c:cArr[N], h:hArr[N] } : { c:covCum(1e-6, mKey, PJ), h:entropy(M.c(1e-6, P)) };
+  ctx.fillStyle=M.col; ctx.beginPath(); ctx.arc(X(n), Y(cur.c), 4, 0, 7); ctx.fill();
+  ctx.fillStyle='#b07cff'; ctx.beginPath(); ctx.arc(X(n), Y(cur.h), 4, 0, 7); ctx.fill();
+  ctx.strokeStyle='rgba(230,237,247,.35)'; ctx.setLineDash([2,3]);
+  ctx.beginPath(); ctx.moveTo(X(n),T); ctx.lineTo(X(n),T+plotH); ctx.stroke(); ctx.setLineDash([]);
+
+  // 约束违反段（红点提示）
+  ctx.fillStyle='#ff7a7a';
+  for(let i=0;i<=N;i+=8){
+    const nn=(n/N)*i, q=M.c(nn,P), c=covCum(nn,mKey,PJ), h=entropy(q);
+    if(c<P.rho || h<P.hmin || nn>P.B){ ctx.fillRect(PX(i)-1.5, T+plotH-6, 3, 6); }
+  }
+
+  // chips
+  const b = n/P.B;
+  const ok = [b<=1.0001, cur.c>=P.rho, cur.h>=P.hmin];
+  $(chipsId).innerHTML =
+    `<span class="chip ${ok[0]?'ok':'bad'}">预算 b=<b>${(b).toFixed(2)}</b> ${ok[0]?'✓':'✗'}</span>` +
+    `<span class="chip ${ok[1]?'ok':'bad'}">覆盖 c=<b>${cur.c.toFixed(3)}</b> ≥ρ ${ok[1]?'✓':'✗'}</span>` +
+    `<span class="chip ${ok[2]?'ok':'bad'}">熵 H=<b>${cur.h.toFixed(3)}</b> ≥h_min ${ok[2]?'✓':'✗'}</span>` +
+    `<span class="chip">达标时刻 <b>${firstHit(mKey)}</b></span>`;
+}
+
+let _hitCache = {};
+function firstHit(mKey){
+  const key = [mKey, P.B, P.rho, P.hmin, P.split, P.seed, DATA_MODE].join('|');
+  if(_hitCache[key] !== undefined) return _hitCache[key];
+  const PJ = pjFor(P.seed);
+  const steps=240;
+  let res = '—';
+  for(let i=1;i<=steps;i++){
+    const nn=(P.B*i/steps), q=METHODS[mKey].c(nn,P);
+    const c=covCum(nn,mKey,PJ), h=entropy(q);
+    if(c>=P.rho && h>=P.hmin && nn<=P.B){ res = (nn/P.B*100).toFixed(0)+'%B'; break; }
+  }
+  _hitCache[key] = res;
+  return res;
+}
+
+/* ================= 窗口4：约束几何体 ================= */
+function proj(x,y,z,th){
+  const c=Math.cos(th), s=Math.sin(th);
+  const xr=x*c-y*s, yr=x*s+y*c;
+  return [ (xr-yr)*0.87, -(z*1.12) + (xr+yr)*0.45 ];
+}
+function drawBox(){
+  const cv=$('cvBox');
+  const [ctx,W,H] = prep(cv);
+  const cx=W/2, cy=H*0.56, sc=Math.min(W,H)*0.30;
+  const mk = $('inGeom').value;
+  const PJ = pjFor(P.seed);
+  const M = METHODS[mk];
+  const q = M.c(n,P);
+  const c = covCum(n, mk, PJ), h = entropy(q), b = n/P.B;
+  const th = 0.55;   // 固定视角：坐标轴与几何体均不随播放转动
+
+  // 轴上可行带（阴影区间）
+  const band=(x0,y0,x1,y1,col)=>{ ctx.strokeStyle=col; ctx.lineWidth=9; ctx.globalAlpha=.28;
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); ctx.globalAlpha=1; };
+  const o = proj(0,0,0,th).map(v=>cx+v*sc);
+  band(o[0],o[1], ...proj(1,0,0,th).map(v=>cx+v*sc), 'rgba(87,227,137,1)');      // x: b∈[0,1]
+  const yRho0=proj(0,P.rho,0,th).map(v=>cx+v*sc), yRho1=proj(0,1,0,th).map(v=>cx+v*sc);
+  band(yRho0[0],yRho0[1], yRho1[0],yRho1[1], 'rgba(87,227,137,1)');            // y: c∈[ρ,1]
+  const zH0=proj(0,0,P.hmin,th).map(v=>cx+v*sc), zH1=proj(0,0,1,th).map(v=>cx+v*sc);
+  band(zH0[0],zH0[1], zH1[0],zH1[1], 'rgba(79,168,255,1)');                    // z: H∈[h_min,1]
+
+  // 参考单位立方体
+  const verts=[]; for(const x of [0,1]) for(const y of [0,1]) for(const z of [0,1]) verts.push([x,y,z]);
+  const idx=(x,y,z)=> x*4+y*2+z;
+  const EDGES=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  ctx.strokeStyle='rgba(139,152,173,.18)'; ctx.lineWidth=1;
+  for(const [a1,b1] of EDGES){ const p1=proj(...verts[a1],th).map(v=>cx+v*sc), p2=proj(...verts[b1],th).map(v=>cx+v*sc);
+    ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke(); }
+
+  // 实际几何体（长=b 宽=c 高=h）
+  const v=[]; for(const x of [0,b]) for(const y of [0,c]) for(const z of [0,h]) v.push([x,y,z]);
+  const P2=(i)=>proj(...v[i],th).map(t=>cx+t*sc);
+  const okB=b<=1.0001, okC=c>=P.rho, okH=h>=P.hmin;
+  for(const [a1,b1] of EDGES){
+    const va=v[a1], vb=v[b1];
+    const axis = (va[0]!==vb[0])?'x':(va[1]!==vb[1])?'y':'z';
+    const ok = axis==='x'?okB:axis==='y'?okC:okH;
+    ctx.strokeStyle = ok?'#57e389':'#ff7a7a'; ctx.lineWidth=3;
+    const p1=P2(a1), p2=P2(b1);
+    ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+  }
+  // 顶点
+  for(const i of [0,1,2,3,4,5,6,7]){
+    const p=P2(i); ctx.fillStyle='#e6edf7';
+    ctx.beginPath(); ctx.arc(p[0],p[1],3,0,7); ctx.fill();
+  }
+  // 标注
+  ctx.font='bold 12px "Microsoft YaHei UI"';
+  const tx=proj(b,0,0,th).map(t=>cx+t*sc), ty=proj(0,c,0,th).map(t=>cx+t*sc), tz=proj(0,0,h,th).map(t=>cx+t*sc);
+  ctx.fillStyle = okB?'#57e389':'#ff7a7a'; ctx.fillText(`长=预算 b=${b.toFixed(2)} ${okB?'✓':'✗(≤1)'}`, tx[0]-30, tx[1]+22);
+  ctx.fillStyle = okC?'#57e389':'#ff7a7a'; ctx.fillText(`宽=覆盖 c=${c.toFixed(2)} ${okC?'✓':'✗(≥ρ)'}`, ty[0]+8, ty[1]+4);
+  ctx.fillStyle = okH?'#57e389':'#ff7a7a'; ctx.fillText(`高=难度熵 H=${h.toFixed(2)} ${okH?'✓':'✗(≥h_min)'}`, tz[0]-66, tz[1]-10);
+  ctx.fillStyle='#8b98ad'; ctx.font='11px "Microsoft YaHei UI"';
+  ctx.fillText(`方法：${M.name}　样本量 n = ${n.toFixed(2)}（预算 ${P.B.toFixed(1)}）　坐标轴固定`, 10, H-8);
+
+  // chips4（几何体摘要）
+  const chips=[];
+  for(const mk2 of ['M1','M2','M3','M4']){
+    const qq=METHODS[mk2].c(n,P);
+    const cc=covCum(n,mk2,PJ), hh=entropy(qq);
+    const okAll = n<=P.B && cc>=P.rho && hh>=P.hmin;
+    chips.push(`<span class="chip ${okAll?'ok':'bad'}">${METHODS[mk2].name}：b=${(n/P.B).toFixed(2)} c=${cc.toFixed(2)} H=${hh.toFixed(2)} ${okAll?'✓':'✗'}</span>`);
+  }
+  $('chips4').innerHTML = chips.join('');
+
+  // 右：三约束统计向量（从 0 长到当前值的箭头 + 阴影可行带 + 阈值虚线）
+  const vv=$('cvVec');
+  const [vctx,VW,VH] = prep(vv);
+  const x0=96, x1=VW-26, bw=x1-x0;
+  vctx.fillStyle='#8b98ad'; vctx.font='12px "Microsoft YaHei UI"';
+  vctx.fillText('统计向量（当前方法：'+M.name+'）', 14, 22);
+  const rows = [
+    { lab:'预算 b',  val:b, thr:1.0,    thrLab:'上限 1.00',     band:[0,1],       ok:okB, bandCol:'rgba(87,227,113,.16)' },
+    { lab:'覆盖 c',  val:c, thr:P.rho,  thrLab:'ρ='+P.rho.toFixed(2), band:[P.rho,1], ok:okC, bandCol:'rgba(87,227,113,.16)' },
+    { lab:'难度熵 H', val:h, thr:P.hmin, thrLab:'h_min='+P.hmin.toFixed(2), band:[P.hmin,1], ok:okH, bandCol:'rgba(79,168,255,.16)' },
+  ];
+  rows.forEach((r,i)=>{
+    const cy=80+i*92;
+    vctx.strokeStyle='#2a3446'; vctx.lineWidth=1;
+    vctx.beginPath(); vctx.moveTo(x0,cy); vctx.lineTo(x1,cy); vctx.stroke();
+    vctx.fillStyle=r.bandCol;
+    vctx.fillRect(x0+r.band[0]*bw, cy-13, (r.band[1]-r.band[0])*bw, 26);
+    vctx.strokeStyle = r.ok?'#57e389':'#ff7a7a';
+    vctx.setLineDash([4,3]);
+    vctx.beginPath(); vctx.moveTo(x0+r.thr*bw, cy-17); vctx.lineTo(x0+r.thr*bw, cy+17); vctx.stroke();
+    vctx.setLineDash([]);
+    vctx.fillStyle='#8b98ad'; vctx.font='10px "Microsoft YaHei UI"';
+    vctx.fillText(r.thrLab, Math.min(x0+r.thr*bw+5, x1-58), cy+29);
+    const ex=x0+Math.max(0,Math.min(1,r.val))*bw;
+    vctx.strokeStyle=METHODS[mk].col; vctx.lineWidth=3;
+    vctx.beginPath(); vctx.moveTo(x0,cy); vctx.lineTo(ex,cy); vctx.stroke();
+    vctx.fillStyle=METHODS[mk].col;
+    vctx.beginPath(); vctx.moveTo(ex,cy); vctx.lineTo(ex-10,cy-5); vctx.lineTo(ex-10,cy+5); vctx.closePath(); vctx.fill();
+    vctx.fillStyle='#e6edf7'; vctx.font='12px "Microsoft YaHei UI"';
+    vctx.fillText(r.lab, 14, cy+4);
+    vctx.font='bold 12px "Microsoft YaHei UI"';
+    vctx.fillStyle = r.ok?'#57e389':'#ff7a7a';
+    vctx.fillText(r.val.toFixed(2)+(r.ok?' ✓':' ✗'), x1-46, cy-18);
+  });
+  vctx.fillStyle='#8b98ad'; vctx.font='11px "Microsoft YaHei UI"';
+  vctx.fillText('箭头 = 统计量当前值（随样本量 n 增长）；阴影 = 可行区间', 14, VH-10);
+}
+
+/* ================= 主循环 ================= */
+function redraw(){
+  drawPanel('M1','cv1','chips1');
+  drawPanel('M2','cv2','chips2');
+  drawPanel('M3','cv3','chips3');
+  drawPanel('M4','cv4','chipsM4');
+  drawBox();
+  // 无可行解提示
+  const PJ=pjFor(P.seed);
+  let anyFeasible=false;
+  for(const mk of ['M1','M2','M3','M4']){
+    for(let i=1;i<=120;i++){
+      const nn=P.B*i/120, q=METHODS[mk].c(nn,P);
+      const c=covCum(nn,mk,PJ), h=entropy(q);
+      if(c>=P.rho && h>=P.hmin){ anyFeasible=true; break; }
+    }
+    if(anyFeasible) break;
+  }
+  $('banner').classList.toggle('show', !anyFeasible);
+}
+function loop(t){
+  if(playing){
+    const dt = lastT? Math.min((t-lastT)/1000, 0.05) : 0.016;
+    n += dt * 0.55 * P.speed;
+    if(n >= P.B){ n = P.B; playing=false; $('btnPlay').textContent='▶ 播放'; }
+    redraw();
+    requestAnimationFrame(loop);
+  }
+  lastT = t;
+}
+function tick(t){
+  loop(t);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+resetAll();
+</script>
+</body>
+</html>

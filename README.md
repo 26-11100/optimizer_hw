@@ -22,6 +22,13 @@ docs/
 results/
 ├── sweep.csv         难度—覆盖扫描的逐点结果
 └── sweep.png         三联图：对偶解精度 / ESS / 稀有类曝光
+sampling_opt/         取样优化演示：4 种方法源码 + 真实数据 + 单文件网页
+├── 取样优化测试网页.html   双击即开（4 方法窗口 + 几何体 + 统计向量 + Theorem 4.1 面板）
+├── data/                     CSF val 真实参数与样例（见 sampling_opt/README.md）
+├── m1_uniform/          M1 均匀（基线）          method.py + data.json
+├── m2_curriculum/       M2 课程 SEC（简化三阶段）  method.py + data.json
+├── m3_entropy/          M3 熵调控约束（本组）     method.py + data.json
+└── m4_theory/           M4 理论课程（Theorem 4.1） method.py + data.json
 ```
 
 ## 环境（两套，按任务选）
@@ -50,6 +57,13 @@ python src/sec/sweep_difficulty.py --labels <labels 根目录> --synthetic --out
 # 用真实难度分数重跑
 python src/sec/sweep_difficulty.py --scores sec/scores_s1.npy \
     --labels <labels 根目录> --out sweep
+
+# 取样优化（4 种方法，Python 3 标准库，无第三方依赖）
+python sampling_opt/m1_uniform/method.py
+python sampling_opt/m2_curriculum/method.py
+python sampling_opt/m3_entropy/method.py
+python sampling_opt/m4_theory/method.py
+# 或直接双击 sampling_opt/取样优化测试网页.html
 ```
 
 ## 当前状态（已实测，非设计值）
@@ -62,6 +76,7 @@ python src/sec/sweep_difficulty.py --scores sec/scores_s1.npy \
 | abnormal F1（阈值校准后） | 0.611 → 0.872 |
 | 逐图难度分 d | 0.143 ± 0.147，ρ(框数) = 0.153 |
 | 难度—覆盖扫描（模拟 d） | 满足 ρ=0.5 的最低目标难度 **d\* = 0.120** |
+| 取样优化 M3（真实 val，B=1, ρ=0.5, h_min=0.45） | 达标 **11.2%B**（M1 69.5% / M2 68.8% / M4 68.8%） |
 
 ## 下一步计划
 
