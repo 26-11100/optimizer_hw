@@ -15,15 +15,22 @@ src/
 ├── tools/            文档抽取、PPT 生成、模型自检
 └── requirements.txt
 docs/
+├── 熵调控取样的一般数据条件最优性证明.md   M3 相对 M1/M2/M4 的一般条件最优性证明
+├── 汇报材料/
+│   ├── 汇报.pptx                         小组汇报幻灯片（含证明介绍）
+│   ├── 汇报.pdf                          汇报 PDF
+│   └── 课堂讲稿.pdf                      课堂讲稿
 ├── 源码汇总.md                          每个文件的职责、接口与依赖矩阵
 ├── 锚点_CSF.md                          项目上下文速查（环境 / 已测数字 / 待办）
 ├── 实验计划报告_1117-1130_详细版.md      阶段计划与验收口径
+├── 小组Project说明_最优化方法.docx      项目说明
 └── 总报告_代码可用性与实验计划_合并版.md
 results/
 ├── sweep.csv         难度—覆盖扫描的逐点结果
 └── sweep.png         三联图：对偶解精度 / ESS / 稀有类曝光
 sampling_opt/         取样优化演示：4 种方法源码 + 真实数据 + 单文件网页
 ├── 取样优化测试网页.html   双击即开（4 方法窗口 + 几何体 + 统计向量 + Theorem 4.1 面板）
+├── README.md          取样优化说明（见 sampling_opt/README.md）
 ├── data/                     CSF val 真实参数与样例（见 sampling_opt/README.md）
 ├── m1_uniform/          M1 均匀（基线）          method.py + data.json
 ├── m2_curriculum/       M2 课程 SEC（简化三阶段）  method.py + data.json
@@ -90,5 +97,6 @@ python sampling_opt/m4_theory/method.py
 ## 协作约定
 
 - 改完代码请同步更新 `docs/源码汇总.md` 的文件数与行数。
+- 临时文件统一放在 `.temp/`，该目录已在 `.gitignore` 中忽略。
 - 模型权重、数据集、`__pycache__` 已在 `.gitignore` 中排除，不要强推。
 - 提交信息用中文简述改动点即可。

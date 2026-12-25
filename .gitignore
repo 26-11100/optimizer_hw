@@ -7,3 +7,4 @@
 .archify/
 _pkg/
 _stub_timm/
+.temp/
