@@ -45,10 +45,18 @@
   .twocol{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
   .legend{font-size:11px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+  #pLim{grid-column:1/-1}
+  .limgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .limbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+  .limbox h3{font-size:14px;margin:0 0 4px;color:#ffd54d;font-weight:bold}
+  .limbox .ldesc{font-size:11.5px;color:var(--dim);line-height:1.55;margin:0 0 4px}
+  .limbox canvas{display:block;width:100%;height:auto;background:#0d1320;border:1px solid var(--line);border-radius:8px}
+  .ldiag{font-size:11.5px;color:var(--fg);line-height:1.55;margin-top:4px}
+  .ldiag b{color:var(--ok)}
   #banner{display:none;background:#3a1515;border:1px solid #7a2f2f;color:#ffb3b3;border-radius:10px;
           padding:8px 14px;margin:4px 18px 0;font-size:13px}
   #banner.show{display:block}
-  @media (max-width:1000px){main{grid-template-columns:1fr}}
+  @media (max-width:1000px){main{grid-template-columns:1fr}.limgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -188,6 +196,38 @@
       </div>
     </div>
   </section>
+
+  <!-- ============ 窗口 7：M3 的客观局限 ============ -->
+  <section class="panel" id="pLim">
+    <h2>M3 的客观局限<span class="tag" style="background:#b07cff">四宫格</span></h2>
+    <div class="desc">四格分别展示 M3 自身的结构、参数与适用条件局限；每格选用与局限最匹配的图形，不与其他三种方法比较。</div>
+    <div class="limgrid">
+      <div class="limbox">
+        <h3>L1 对称化投影：q1=q2 的固有损失</h3>
+        <div class="ldesc">M3 只能在 q1=q2 的一维对称子族中选点；w1≠w2 时，全局最优 q* 的 q1*≠q2*。</div>
+        <canvas id="lim1" width="560" height="250"></canvas>
+        <div class="ldiag" id="ldiag1"></div>
+      </div>
+      <div class="limbox">
+        <h3>L2 高熵下界：覆盖速率被压向均匀</h3>
+        <div class="ldesc">h_min 是外生参数；h_min 接近 1 时 q(α*)→u，覆盖速率被压向 w̄，w3 的富集优势无法释放。</div>
+        <canvas id="lim2" width="560" height="250"></canvas>
+        <div class="ldiag" id="ldiag2"></div>
+      </div>
+      <div class="limbox">
+        <h3>L3 低熵下界：难档塌缩，易/中档曝光消失</h3>
+        <div class="ldesc">C3 只控制总熵 H(q)，不控制各档下界；h_min 较低时 q3 可以接近 1。</div>
+        <canvas id="lim3" width="560" height="250"></canvas>
+        <div class="ldiag" id="ldiag3"></div>
+      </div>
+      <div class="limbox">
+        <h3>L4 A2 失效：中等档不再低于均值</h3>
+        <div class="ldesc">证明的支配保证依赖 A2；W2≥W̄ 时，u→难档的投影方向不再对应真正的富集方向。</div>
+        <canvas id="lim4" width="560" height="250"></canvas>
+        <div class="ldiag" id="ldiag4"></div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -197,6 +237,166 @@ const S = [0.70, 0.20, 0.10];            // 各难度档数据占比（真实 va
 const PJ0 = [0.01, 0.05, 0.87];          // 示意：各档病原体密度（最难档承载约 84% 病原体标注，锚定实测 87%）
 const REAL_W = [1.5964, 3.5920, 44.3283]; // CSF val 真实：各难度档“每图病原体框数”期望
 let DATA_MODE = 'real';                  // 'real' = CSF val 真实；'illus' = 示意
+
+/* 数据源：sampling_opt/m3_entropy_limitaions/m3_limitations.json；为保证单文件离线打开，下面内嵌同源数据。 */
+const M3_LIM = [
+ {
+  "id": "L1",
+  "title": "L1 对称化投影：q1=q2 的固有损失",
+  "S": [
+   0.7,
+   0.2,
+   0.1
+  ],
+  "W": [
+   0.2,
+   10.0,
+   25.0
+  ],
+  "hmin": 0.75,
+  "q": [
+   0.15168055363268348,
+   0.15168055363268348,
+   0.696638892734633
+  ],
+  "qstar": [
+   0.10166490338923095,
+   0.21575574281983173,
+   0.6825793537909374
+  ],
+  "rate3": 4.08687800978862,
+  "V": 4.147063416734827,
+  "gapPct": 1.451277709025097,
+  "hitPct": 16.960310019035678,
+  "w": [
+   0.04310344827586207,
+   2.1551724137931036,
+   5.387931034482759
+  ],
+  "bar_w": 2.528735632183908,
+  "P": 4.64,
+  "H": 0.75,
+  "A2": true,
+  "condition": "w1≠w2（等价 W1≠W2）且 0<h<1；w1/w2 越小、h 越靠近中段，越容易看出 M3 的 q1=q2 与全局 q* 的差异。场景取 W=(0.2,10,25)、S=(0.7,0.2,0.1)、h=0.75，且 A1–A3 成立。"
+ },
+ {
+  "id": "L2",
+  "title": "L2 高熵下界：覆盖速率被压向均匀混合",
+  "S": [
+   0.7,
+   0.2,
+   0.1
+  ],
+  "W": [
+   1.0,
+   1.2,
+   30.0
+  ],
+  "hmin": 0.95,
+  "q": [
+   0.25290591953321223,
+   0.25290591953321223,
+   0.4941881609335756
+  ],
+  "qstar": [
+   0.2523207041166483,
+   0.2534931634201115,
+   0.4941861324632401
+  ],
+  "rate3": 3.9040705205533843,
+  "V": 3.9040853995223315,
+  "gapPct": 0.00038111279402241424,
+  "hitPct": 17.754473873122937,
+  "w": [
+   0.25380710659898476,
+   0.3045685279187817,
+   7.614213197969543
+  ],
+  "bar_w": 2.72419627749577,
+  "P": 3.94,
+  "H": 0.9500000000000001,
+  "A2": true,
+  "condition": "h_min 接近 1（如 0.95）且 w3≫barw；场景取 W=(1,1.2,30)、S=(0.7,0.2,0.1)、h=0.95（A1–A3 成立）。"
+ },
+ {
+  "id": "L3",
+  "title": "L3 低熵下界：难档塌缩，易/中档曝光消失",
+  "S": [
+   0.7,
+   0.2,
+   0.1
+  ],
+  "W": [
+   1.0,
+   1.2,
+   30.0
+  ],
+  "hmin": 0.1,
+  "q": [
+   0.00977799602650183,
+   0.00977799602650183,
+   0.9804440079469963
+  ],
+  "qstar": [
+   0.009622369071975303,
+   0.009934162406240355,
+   0.9804434685217843
+  ],
+  "rate3": 7.470769499915785,
+  "V": 7.470773456754567,
+  "gapPct": 5.296424533369371e-05,
+  "hitPct": 9.27812296401005,
+  "w": [
+   0.25380710659898476,
+   0.3045685279187817,
+   7.614213197969543
+  ],
+  "bar_w": 2.72419627749577,
+  "P": 3.94,
+  "H": 0.10000000000000028,
+  "A2": true,
+  "condition": "h_min 较小（如 0.10）且 w3≫barw；场景取 W=(1,1.2,30)、S=(0.7,0.2,0.1)、h=0.10（A1–A3 成立）。"
+ },
+ {
+  "id": "L4",
+  "title": "L4 A2 失效：中等档不再低于均值，硬档方向失去优势",
+  "S": [
+   0.7,
+   0.2,
+   0.1
+  ],
+  "W": [
+   1.0,
+   10.0,
+   12.0
+  ],
+  "hmin": 0.45,
+  "q": [
+   0.06848704506842702,
+   0.06848704506842702,
+   0.863025909863146
+  ],
+  "qstar": [
+   0.0003169923487456016,
+   0.19372049051848278,
+   0.8059625171327716
+  ],
+  "rate3": 2.8486329266949864,
+  "V": 2.9766851546479054,
+  "gapPct": 4.301839841979041,
+  "hitPct": 24.332625452172312,
+  "w": [
+   0.2564102564102564,
+   2.564102564102564,
+   3.0769230769230766
+  ],
+  "bar_w": 1.9658119658119657,
+  "P": 3.9000000000000004,
+  "H": 0.45000000000000007,
+  "A2": false,
+  "condition": "A2 失效：W3−W2≤W2−W1（等价 W2≥barW）；场景取 W=(1,10,12)、S=(0.7,0.2,0.1)、h=0.45，A1、A3 成立但 A2 不成立。"
+ }
+];
 
 function pjFor(seed){                    // 真实：用精确 W；示意：加 ±5% 种子扰动演示稳定性
   if(DATA_MODE === 'real') return REAL_W.slice();
@@ -552,6 +752,232 @@ function drawBox(){
   vctx.fillText('箭头 = 统计量当前值（随样本量 n 增长）；阴影 = 可行区间', 14, VH-10);
 }
 
+/* ================= 窗口 7：M3 客观局限（四宫格） ================= */
+const LIM_COLORS = ['#4fa8ff', '#ffb86b', '#57e389'];
+
+function prepLim(cv){
+  const dpr = window.devicePixelRatio || 1;
+  if(!cv._lw){ cv._lw = cv.width; cv._lh = cv.height; }
+  const w = cv._lw, h = cv._lh;
+  if(cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return [ctx, w, h];
+}
+
+function limDot(ctx, x, y, r, color){
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+}
+
+function limStackedBar(ctx, x0, x1, y, h, q){
+  const total = x1 - x0;
+  let x = x0;
+  for(let j=0;j<3;j++){
+    const w = total * Math.max(0, q[j]);
+    ctx.fillStyle = LIM_COLORS[j];
+    ctx.fillRect(x, y, w, h);
+    if(w > 34){
+      ctx.fillStyle = '#0d1117';
+      ctx.font = 'bold 11px "Microsoft YaHei UI"';
+      const txt = q[j].toFixed(3);
+      ctx.fillText(txt, x + w/2 - ctx.measureText(txt).width/2, y + h/2 + 4);
+    }
+    x += w;
+  }
+  ctx.strokeStyle = '#2a3446'; ctx.lineWidth = 1;
+  ctx.strokeRect(x0, y, total, h);
+}
+
+function drawLim1(){
+  const cv = $('lim1');
+  const [ctx, W, H] = prepLim(cv);
+  const sc = M3_LIM[0];
+  const A = [48, 208], B = [512, 208], C = [280, 26];
+  const pt = q => [
+    q[0]*A[0] + q[1]*B[0] + q[2]*C[0],
+    q[0]*A[1] + q[1]*B[1] + q[2]*C[1],
+  ];
+  // 可行域三角形
+  ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.lineTo(C[0],C[1]); ctx.closePath();
+  ctx.fillStyle = 'rgba(42,52,70,.22)'; ctx.fill();
+  ctx.strokeStyle = '#5b6b84'; ctx.lineWidth = 1.4; ctx.stroke();
+  // 对称轴 q1=q2
+  ctx.strokeStyle = 'rgba(255,213,77,.8)'; ctx.setLineDash([5,4]); ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(C[0],C[1]); ctx.lineTo(280,208); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#8b98ad'; ctx.font = '12px "Microsoft YaHei UI"';
+  ctx.fillText('易 e1', 18, 226);
+  ctx.fillText('中 e2', 482, 226);
+  ctx.fillText('难 e3', 252, 16);
+  ctx.fillStyle = 'rgba(255,213,77,.85)'; ctx.font = '11px "Microsoft YaHei UI"';
+  ctx.fillText('q1 = q2 对称轴', 288, 150);
+  // 两个点
+  const pM = pt(sc.q), pQ = pt(sc.qstar);
+  ctx.strokeStyle = 'rgba(255,122,217,.75)'; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(pM[0],pM[1]); ctx.lineTo(pQ[0],pQ[1]); ctx.stroke(); ctx.setLineDash([]);
+  limDot(ctx, pM[0], pM[1], 5, '#57e389');
+  limDot(ctx, pQ[0], pQ[1], 5, '#ff7ad9');
+  ctx.font = 'bold 11px "Microsoft YaHei UI"';
+  ctx.fillStyle = '#57e389'; ctx.fillText('M3 (q1=q2)', 176, 76);
+  ctx.fillStyle = '#ff7ad9'; ctx.fillText('q* (q1*≠q2*)', 316, 116);
+  ctx.fillStyle = '#ffd54d'; ctx.font = 'bold 12px "Microsoft YaHei UI"';
+  ctx.fillText('投影差 ' + sc.gapPct.toFixed(2) + '%', 405, 34);
+}
+
+function drawLim2(){
+  const cv = $('lim2');
+  const [ctx, W, H] = prepLim(cv);
+  const sc = M3_LIM[1];
+  const w3 = sc.w[2], barw = sc.bar_w;
+  const yMax = Math.ceil(w3 * 1.05 * 10) / 10;
+  const L = 58, R = 20, T = 30, B = 38;
+  const X = h => L + h * (W - L - R);
+  const Y = v => T + (1 - v / yMax) * (H - T - B);
+  // 网格与坐标轴
+  ctx.strokeStyle = 'rgba(42,52,70,.7)'; ctx.lineWidth = 1;
+  for(let v=0; v<=yMax+1e-9; v+=2){
+    const py = Y(v);
+    ctx.beginPath(); ctx.moveTo(L,py); ctx.lineTo(W-R,py); ctx.stroke();
+    ctx.fillStyle = '#8b98ad'; ctx.font = '11px "Microsoft YaHei UI"';
+    ctx.fillText(v.toFixed(0), 30, py+4);
+  }
+  for(let h=0; h<=1.0001; h+=0.25){
+    const px = X(h);
+    ctx.fillStyle = '#8b98ad'; ctx.fillText(h.toFixed(2), px-12, H-14);
+  }
+  ctx.strokeStyle = '#5b6b84';
+  ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,H-B); ctx.lineTo(W-R,H-B); ctx.stroke();
+  ctx.fillStyle = '#8b98ad';
+  ctx.fillText('h_min', L + (W-L-R)/2 - 16, H-6);
+  ctx.save(); ctx.translate(12, T + (H-T-B)/2 + 20); ctx.rotate(-Math.PI/2);
+  ctx.fillText('M3 速率 ρ3(h)', 0, 0); ctx.restore();
+  // 高熵区域
+  ctx.fillStyle = 'rgba(255,184,107,.10)';
+  ctx.fillRect(X(0.8), T, X(1)-X(0.8), H-T-B);
+  ctx.fillStyle = 'rgba(255,184,107,.8)'; ctx.font = '11px "Microsoft YaHei UI"';
+  ctx.fillText('高熵区', X(0.83), T+14);
+  // w3 与 w̄
+  ctx.setLineDash([5,4]); ctx.lineWidth = 1.1;
+  ctx.strokeStyle = 'rgba(87,227,137,.8)';
+  ctx.beginPath(); ctx.moveTo(L,Y(w3)); ctx.lineTo(W-R,Y(w3)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(139,152,173,.9)';
+  ctx.beginPath(); ctx.moveTo(L,Y(barw)); ctx.lineTo(W-R,Y(barw)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#57e389'; ctx.font = '11px "Microsoft YaHei UI"';
+  ctx.fillText('w3=' + w3.toFixed(2), L+6, Y(w3)-4);
+  ctx.fillStyle = '#8b98ad';
+  ctx.fillText('w̄=' + barw.toFixed(2), L+6, Y(barw)-4);
+  // 曲线
+  ctx.strokeStyle = '#57e389'; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let i=0;i<=120;i++){
+    const h = i/120;
+    const a = alphaStar(h);
+    const v = barw + a*(w3 - barw);
+    const px = X(h), py = Y(v);
+    i ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+  }
+  ctx.stroke();
+  // 当前点
+  const px = X(sc.hmin), py = Y(sc.rate3);
+  ctx.strokeStyle = 'rgba(255,213,77,.6)'; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(px,T); ctx.lineTo(px,H-B); ctx.stroke(); ctx.setLineDash([]);
+  limDot(ctx, px, py, 5, '#ffd54d');
+  ctx.fillStyle = '#ffd54d'; ctx.font = 'bold 11px "Microsoft YaHei UI"';
+  ctx.fillText('h=' + sc.hmin.toFixed(2) + '，ρ3=' + sc.rate3.toFixed(3), px-96, py-10);
+}
+
+function drawLim3(){
+  const cv = $('lim3');
+  const [ctx, W, H] = prepLim(cv);
+  const sc = M3_LIM[2];
+  ctx.fillStyle = '#8b98ad'; ctx.font = '12px "Microsoft YaHei UI"';
+  ctx.fillText('M3 取样比例 q（h_min=0.10）', 20, 28);
+  limStackedBar(ctx, 70, 530, 48, 46, sc.q);
+  // 放大标注易/中两段
+  ctx.fillStyle = '#ffd54d'; ctx.font = 'bold 12px "Microsoft YaHei UI"';
+  ctx.fillText('难档 q3 = ' + sc.q[2].toFixed(3), 232, 40);
+  ctx.strokeStyle = 'rgba(255,213,77,.8)'; ctx.lineWidth = 1;
+  const xTiny = 70 + (530-70) * (sc.q[0] + sc.q[1]);
+  ctx.beginPath(); ctx.moveTo(xTiny, 96); ctx.lineTo(xTiny, 118); ctx.lineTo(xTiny+150, 118); ctx.stroke();
+  ctx.fillStyle = '#ffd54d';
+  ctx.fillText('q1+q2 = ' + ((sc.q[0]+sc.q[1])*100).toFixed(1) + '%', xTiny+8, 138);
+  ctx.fillStyle = '#8b98ad'; ctx.font = '11px "Microsoft YaHei UI"';
+  ctx.fillText('q1=' + sc.q[0].toFixed(3) + '，q2=' + sc.q[1].toFixed(3), 70, 165);
+  // 熵标尺
+  ctx.font = '12px "Microsoft YaHei UI"'; ctx.fillStyle = '#8b98ad';
+  ctx.fillText('难度熵 H', 20, 202);
+  const L = 90, R = 520, y = 192;
+  ctx.strokeStyle = '#2a3446'; ctx.lineWidth = 10; ctx.globalAlpha = .6;
+  ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(R,y); ctx.stroke(); ctx.globalAlpha = 1;
+  const hx = L + (R-L) * sc.H;
+  ctx.strokeStyle = '#57e389'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(hx,y-14); ctx.lineTo(hx,y+14); ctx.stroke();
+  ctx.fillStyle = '#57e389'; ctx.font = 'bold 11px "Microsoft YaHei UI"';
+  ctx.fillText('H=' + sc.H.toFixed(2) + '（=h_min）', hx+8, y+4);
+}
+
+function drawLim4(){
+  const cv = $('lim4');
+  const [ctx, W, H] = prepLim(cv);
+  const sc = M3_LIM[3];
+  const Wv = sc.W, Wbar = (Wv[0]+Wv[1]+Wv[2])/3;
+  const x0 = 64, x1 = 330, y0 = 34, y1 = 132, yMax = 14;
+  const X = i => x0 + (i + 0.5) * (x1-x0)/3;
+  const Y = v => y1 - (v/yMax) * (y1-y0);
+  ctx.fillStyle = '#8b98ad'; ctx.font = '12px "Microsoft YaHei UI"';
+  ctx.fillText('三档目标密度 W', 20, 22);
+  // 坐标轴与均值
+  ctx.strokeStyle = '#5b6b84'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0,y1); ctx.lineTo(x1,y1); ctx.stroke();
+  ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(255,184,107,.9)';
+  ctx.beginPath(); ctx.moveTo(x0,Y(Wbar)); ctx.lineTo(x1,Y(Wbar)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#ffb86b'; ctx.fillText('W̄=' + Wbar.toFixed(2), x0+2, Y(Wbar)-6);
+  for(let j=0;j<3;j++){
+    const bx = X(j), bw = 44;
+    ctx.fillStyle = LIM_COLORS[j];
+    ctx.fillRect(bx-bw/2, Y(Wv[j]), bw, y1-Y(Wv[j]));
+    ctx.fillStyle = '#e6edf7'; ctx.font = 'bold 11px "Microsoft YaHei UI"';
+    const txt = 'W' + (j+1) + '=' + Wv[j].toFixed(0);
+    ctx.fillText(txt, bx-24, Y(Wv[j])-5);
+  }
+  // 条件文字
+  ctx.fillStyle = '#ff7a7a'; ctx.font = 'bold 12px "Microsoft YaHei UI"';
+  ctx.fillText('A2 不成立', 360, 52);
+  ctx.fillStyle = '#8b98ad'; ctx.font = '11px "Microsoft YaHei UI"';
+  ctx.fillText('W3−W2 = 2 < W2−W1 = 9', 350, 74);
+  ctx.fillText('W2 = 10 > W̄ = ' + Wbar.toFixed(2), 350, 92);
+  ctx.fillStyle = '#ffd54d'; ctx.font = 'bold 12px "Microsoft YaHei UI"';
+  ctx.fillText('投影差 ' + sc.gapPct.toFixed(2) + '%', 350, 116);
+  // M3 与 q* 的取样比例
+  ctx.fillStyle = '#8b98ad'; ctx.font = '11px "Microsoft YaHei UI"';
+  ctx.fillText('M3', 18, 178);
+  ctx.fillText('q*', 42, 210);
+  limStackedBar(ctx, 70, 530, 162, 24, sc.q);
+  limStackedBar(ctx, 70, 530, 194, 24, sc.qstar);
+}
+
+function drawLimitations(){
+  drawLim1(); drawLim2(); drawLim3(); drawLim4();
+  const fq = q => '[' + q.map(x => Number(x).toFixed(3)).join(', ') + ']';
+  const a = M3_LIM[0], b = M3_LIM[1], c = M3_LIM[2], d = M3_LIM[3];
+  $('ldiag1').innerHTML =
+    'ρ3=<b>' + a.rate3.toFixed(3) + '</b>，V=<b>' + a.V.toFixed(3) +
+    '</b>，投影差 <b>' + a.gapPct.toFixed(2) + '%</b>；M3 q=' + fq(a.q) + '，q*=' + fq(a.qstar);
+  $('ldiag2').innerHTML =
+    'h=0.95：q=' + fq(b.q) + '，ρ3=<b>' + b.rate3.toFixed(3) +
+    '</b>；w3=' + b.w[2].toFixed(3) + '，w̄=' + b.bar_w.toFixed(3) +
+    '；h=0.10 时 ρ3=' + c.rate3.toFixed(3);
+  $('ldiag3').innerHTML =
+    'q=' + fq(c.q) + '，q1+q2=<b>' + ((c.q[0]+c.q[1])*100).toFixed(1) +
+    '%</b>，H=<b>' + c.H.toFixed(2) + '</b>（=h_min）';
+  $('ldiag4').innerHTML =
+    'W=(1,10,12)，W̄=' + ((1+10+12)/3).toFixed(3) + '，A2 不成立；M3 q=' + fq(d.q) +
+    '，q*=' + fq(d.qstar) + '，投影差 <b>' + d.gapPct.toFixed(2) + '%</b>';
+}
+
 /* ================= 主循环 ================= */
 function redraw(){
   drawPanel('M1','cv1','chips1');
@@ -559,6 +985,7 @@ function redraw(){
   drawPanel('M3','cv3','chips3');
   drawPanel('M4','cv4','chipsM4');
   drawBox();
+  drawLimitations();
   // 无可行解提示
   const PJ=pjFor(P.seed);
   let anyFeasible=false;

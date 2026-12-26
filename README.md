@@ -35,6 +35,7 @@ sampling_opt/         取样优化演示：4 种方法源码 + 真实数据 + �
 ├── m1_uniform/          M1 均匀（基线）          method.py + data.json
 ├── m2_curriculum/       M2 课程 SEC（简化三阶段）  method.py + data.json
 ├── m3_entropy/          M3 熵调控约束（本组）     method.py + data.json
+├── m3_entropy_limitaions/  M3 客观局限的构造数据与说明（见 sampling_opt/README.md）
 └── m4_theory/           M4 理论课程（Theorem 4.1） method.py + data.json
 ```
 
