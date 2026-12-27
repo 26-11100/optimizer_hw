@@ -27,7 +27,13 @@ docs/
 └── 总报告_代码可用性与实验计划_合并版.md
 results/
 ├── sweep.csv         难度—覆盖扫描的逐点结果
-└── sweep.png         三联图：对偶解精度 / ESS / 稀有类曝光
+├── sweep.png         三联图：对偶解精度 / ESS / 稀有类曝光
+├── pilot300_methods.csv   300 张试点：4 方法汇总（汇总口径 + 逐图口径）
+├── pilot300_p_scores.csv  300 张试点：逐图 p（4 方法在预算末端）
+├── pilot300_samples.csv   300 张试点的逐图打分 d=1-F1 与标注统计
+├── pilot300_summary.json  300 张试点全量结果
+├── pilot300.md            300 张试点汇总表（Markdown）
+└── pilot300_coverage.png  300 张试点：汇总 vs 逐图覆盖率曲线
 sampling_opt/         取样优化演示：4 种方法源码 + 真实数据 + 单文件网页
 ├── 取样优化测试网页.html   双击即开（4 方法窗口 + 几何体 + 统计向量 + Theorem 4.1 面板）
 ├── README.md          取样优化说明（见 sampling_opt/README.md）
@@ -36,7 +42,13 @@ sampling_opt/         取样优化演示：4 种方法源码 + 真实数据 + �
 ├── m2_curriculum/       M2 课程 SEC（简化三阶段）  method.py + data.json
 ├── m3_entropy/          M3 熵调控约束（本组）     method.py + data.json
 ├── m3_entropy_limitaions/  M3 客观局限的构造数据与说明（见 sampling_opt/README.md）
-└── m4_theory/           M4 理论课程（Theorem 4.1） method.py + data.json
+├── m4_theory/          M4 理论课程（Theorem 4.1） method.py + data.json
+└── pilot300/           300 张 E 数据集 test 样例：打分 + 公共框架 + 4 方法
+    ├── score_pilot.py          抽样+逐图打分 d=1-F1（需 ultralytics）
+    ├── pilot300_samples.json   打分结果（公共数据标准，300 条）
+    ├── common.py               公共框架：数据标准 → 分桶汇总 → 绑定 4 个 method.py → 逐图 p
+    ├── run_pilot.py            跑 4 种方法 → ../results/pilot300_*
+    └── README.md               运行方法与数据标准
 ```
 
 ## 环境（两套，按任务选）
@@ -72,6 +84,12 @@ python sampling_opt/m2_curriculum/method.py
 python sampling_opt/m3_entropy/method.py
 python sampling_opt/m4_theory/method.py
 # 或直接双击 sampling_opt/取样优化测试网页.html
+
+# 300 张真实样例试点：打分（只需一次；需 ultralytics）→ 公共框架 + 4 方法
+#   score_pilot.py 用 yolov8 环境；run_pilot.py 只用 Python 3 标准库
+C:\Users\lsr11\miniconda3\envs\yolov8\python.exe sampling_opt/pilot300/score_pilot.py
+python sampling_opt/pilot300/run_pilot.py
+# 可选参数：--samples --B 1.0 --rho 0.5 --hmin 0.45 --split 0.4 --outdir results
 ```
 
 ## 当前状态（已实测，非设计值）
@@ -85,6 +103,7 @@ python sampling_opt/m4_theory/method.py
 | 逐图难度分 d | 0.143 ± 0.147，ρ(框数) = 0.153 |
 | 难度—覆盖扫描（模拟 d） | 满足 ρ=0.5 的最低目标难度 **d\* = 0.120** |
 | 取样优化 M3（真实 val，B=1, ρ=0.5, h_min=0.45） | 达标 **11.2%B**（M1 69.5% / M2 68.8% / M4 68.8%） |
+| pilot300（300 张 E test 样例逐图打分，B=1, ρ=0.5, h=0.45） | 汇总口径达标：M1 69.5% / M2 69.5% / **M3 9.0%** / M4 68.75%；逐图口径：69.25 / 69.50 / **9.25** / 69.00；逐图 c_end：M3 0.928（汇总口径 0.9996） |
 
 ## 下一步计划
 

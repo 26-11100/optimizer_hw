@@ -20,7 +20,13 @@ sampling_opt/
 │   ├── m3_limitations.json  4 个场景的结构化数据（网页内嵌同源数据）
 │   ├── m3_limitations.md    局限、数据条件与诊断表
 │   └── make_m3_limitations.py 生成脚本
-└── m4_theory/           M4 理论课程（Theorem 4.1）   method.py + data.json
+├── m4_theory/           M4 理论课程（Theorem 4.1）   method.py + data.json
+└── pilot300/            300 张 E 数据集 test 样例：打分 + 公共框架 + 4 方法
+    ├── score_pilot.py          抽样 + 逐图打分 d=1-F1（需 ultralytics/torch）
+    ├── pilot300_samples.json   300 条打分结果（公共数据标准）
+    ├── common.py               公共框架：数据标准 → 分桶汇总 → 绑定 4 个 method.py → 逐图 p
+    ├── run_pilot.py            跑 4 种方法 → ../results/pilot300_*
+    └── README.md               数据标准 / 公共框架 / 运行方法
 ```
 
 ## 模型
@@ -76,3 +82,54 @@ python m4_theory/method.py
 ## 依赖
 
 Python 3 标准库（json / math / argparse / pathlib）；网页为纯 HTML + Canvas，无外部库。
+
+
+## pilot300：300 张真实样例试点（逐图打分 → 公共框架 → 4 种方法）
+
+目的：把 m*/data.json 的「按档汇总」落到**逐图**层面——从 E 数据集
+（E:\脑脊液2026-已整理\dataset_portable\coco_det_14class）的 test 划分抽 300 张，
+用基线检测器逐图打分 d = 1 − F1，再用公共框架喂给上述 4 个 method.py。
+
+### 数据标准
+
+pilot300_samples.json 每条：stem, d, f1, tp, fp, fn, n_boxes, n_pathogen,
+n_bacteria, n_fungus, classes, has_rare_img；ucket（按 d 的 70/20/10 分位）由 common.py 统一给出。
+
+抽样口径：test 划分 4,343 张里随机 300 张，seed=300；标注 D:\csf_yolo\labels\test（YOLO 格式）；
+打分权重 weights_csf_100ep.pt，imgsz=1920, conf=0.25, iou=0.6, max_det=3000。
+
+### 公共框架
+
+pilot300/common.py 不复制方法逻辑：importlib 载入 4 个 method.py
+（统一接口 q_of / entropy / coverage / first_hit，模块级持 S / W / P）→
+把试点汇总出的 S / W / P 绑上去 → 桶级 q 落成逐图 p_i = q_{bucket(i)} / n_bucket。
+指标两种口径：汇总 c(n)=1−exp(−∫r dn)；逐图精确 c_img(n)=1−Σ_i(a_i/A)(1−p_i)^{nN}。
+
+### 运行
+
+`powershell
+# 1) 打分（一次即可；ultralytics + torch，yolov8 环境）
+C:\Users\lsr11\miniconda3\envs\yolov8\python.exe sampling_opt\pilot300\score_pilot.py
+
+# 2) 公共框架 + 4 方法（Python 3 标准库）
+python sampling_opt\pilot300\run_pilot.py
+# 参数：--samples --B 1.0 --rho 0.5 --hmin 0.45 --split 0.4 --outdir results
+`
+
+结果：
+esults/pilot300_methods.csv、pilot300_p_scores.csv、pilot300_samples.csv、
+pilot300_summary.json、pilot300.md、pilot300_coverage.png。
+
+### 结果（B=1, ρ=0.5, h_min=0.45）
+
+| 方法 | q(易,中,难) | H_end | r | 汇总达标% | 逐图达标% | 汇总 c_end | 逐图 c_end | ESS/N |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| M1 均匀 | (0.700, 0.200, 0.100) | 0.7298 | 1.0000 | 69.50 | 69.25 | 0.6321 | 0.6327 | 1.0000 |
+| M2 课程 | (0.050, 0.150, 0.800) | 0.5579 | 7.3005 | 69.50 | 69.50 | 0.9449 | 0.9283 | 0.1535 |
+| M3 熵约束 | (0.0685, 0.0685, 0.8630) | 0.4500 | 7.8441 | **9.00** | **9.25** | 0.9996 | 0.9280 | 0.1337 |
+| M4 理论课程 | (0.0685, 0.0685, 0.8630) | 0.4500 | 7.8441 | 68.75 | 69.00 | 0.9575 | 0.9407 | 0.1337 |
+
+试点 300 张的桶统计：S=(0.70,0.20,0.10)，W=(0.443,4.167,110.07)，P=12.15；
+与 val 全量（W=(1.596,3.592,44.33)，P=6.265）相比更难档集中 → M3 达标 9.0%（val 11.25%），
+四种方法排序不变（M3 最早；M1≈M2≈M4）。逐图 c_end 与汇总 c_end 的差别（M3：0.928 vs 0.9996）
+来自「汇总公式把病原体框当同质、逐图公式保留档内曝光不均」。
