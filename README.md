@@ -33,7 +33,9 @@ results/
 ├── pilot300_samples.csv   300 张试点的逐图打分 d=1-F1 与标注统计
 ├── pilot300_summary.json  300 张试点全量结果
 ├── pilot300.md            300 张试点汇总表（Markdown）
-└── pilot300_coverage.png  300 张试点：汇总 vs 逐图覆盖率曲线
+├── pilot300_coverage.png  300 张试点：汇总 vs 逐图覆盖率曲线
+├── pilot300_seed301_*     第二个独立 300 张子样（seed=301）的同套结果
+└── pilot300_stability.md  两个子样的对比（seed 301 不满足 W 递增 → M3 失败案例）
 sampling_opt/         取样优化演示：4 种方法源码 + 真实数据 + 单文件网页
 ├── 取样优化测试网页.html   双击即开（4 方法窗口 + 几何体 + 统计向量 + Theorem 4.1 面板）
 ├── README.md          取样优化说明（见 sampling_opt/README.md）
@@ -48,6 +50,7 @@ sampling_opt/         取样优化演示：4 种方法源码 + 真实数据 + �
     ├── pilot300_samples.json   打分结果（公共数据标准，300 条）
     ├── common.py               公共框架：数据标准 → 分桶汇总 → 绑定 4 个 method.py → 逐图 p
     ├── run_pilot.py            跑 4 种方法 → ../results/pilot300_*
+    ├── pilot300_samples_seed301.json  第二组 300 张（seed=301）打分结果
     └── README.md               运行方法与数据标准
 ```
 

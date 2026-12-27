@@ -1,0 +1,161 @@
+{
+ "params": {
+  "B": 1.0,
+  "rho": 0.5,
+  "hmin": 0.45,
+  "split": 0.4
+ },
+ "stats": {
+  "S": [
+   0.7,
+   0.2,
+   0.1
+  ],
+  "W": [
+   0.7666666666666667,
+   0.55,
+   0.5
+  ],
+  "P": 0.6966666666666667,
+  "n": 300,
+  "buckets": [
+   {
+    "bucket": 0,
+    "n_images": 210,
+    "s": 0.7,
+    "w": 0.7666666666666667,
+    "mean_d": 0.02368349047619048,
+    "n_boxes": 1273,
+    "n_pathogen": 161,
+    "pathogen_density": 0.12647289866457187,
+    "rare_img_frac": 0.014285714285714285
+   },
+   {
+    "bucket": 1,
+    "n_images": 60,
+    "s": 0.2,
+    "w": 0.55,
+    "mean_d": 0.2322639333333331,
+    "n_boxes": 1526,
+    "n_pathogen": 33,
+    "pathogen_density": 0.02162516382699869,
+    "rare_img_frac": 0.016666666666666666
+   },
+   {
+    "bucket": 2,
+    "n_images": 30,
+    "s": 0.1,
+    "w": 0.5,
+    "mean_d": 0.5275810666666666,
+    "n_boxes": 435,
+    "n_pathogen": 15,
+    "pathogen_density": 0.034482758620689655,
+    "rare_img_frac": 0.06666666666666667
+   }
+  ],
+  "n_boxes": 3234,
+  "n_pathogen": 209
+ },
+ "counts": [
+  210,
+  60,
+  30
+ ],
+ "methods": [
+  {
+   "method": "M1_uniform",
+   "q_end": [
+    0.7,
+    0.2,
+    0.1
+   ],
+   "H_end": 0.7298,
+   "r_end": 1.0,
+   "hit_pct": 69.5,
+   "hit_img_pct": 69.25,
+   "c_end": 0.6321,
+   "c_end_img": 0.6327,
+   "p_max": 0.003333,
+   "p_min": 0.00333333,
+   "E_pathogen_per_draw": 0.6967,
+   "rel_exposure": 1.0,
+   "ess_n": 1.0
+  },
+  {
+   "method": "M2_curriculum",
+   "q_end": [
+    0.05,
+    0.15,
+    0.8
+   ],
+   "H_end": 0.5579,
+   "r_end": 0.7476,
+   "hit_pct": 72.75,
+   "hit_img_pct": 76.25,
+   "c_end": 0.5926,
+   "c_end_img": 0.5342,
+   "p_max": 0.026667,
+   "p_min": 0.0002381,
+   "E_pathogen_per_draw": 0.5208,
+   "rel_exposure": 0.7476,
+   "ess_n": 0.1535
+  },
+  {
+   "method": "M3_entropy",
+   "q_end": [
+    0.068487,
+    0.068487,
+    0.863026
+   ],
+   "H_end": 0.45,
+   "r_end": 0.7488,
+   "hit_pct": 92.75,
+   "hit_img_pct": null,
+   "c_end": 0.5271,
+   "c_end_img": 0.1894,
+   "p_max": 0.028768,
+   "p_min": 0.00032613,
+   "E_pathogen_per_draw": 0.5217,
+   "rel_exposure": 0.7488,
+   "ess_n": 0.1337
+  },
+  {
+   "method": "M4_theory",
+   "q_end": [
+    0.068487,
+    0.068487,
+    0.863026
+   ],
+   "H_end": 0.45,
+   "r_end": 0.7488,
+   "hit_pct": 76.75,
+   "hit_img_pct": null,
+   "c_end": 0.5809,
+   "c_end_img": 0.4905,
+   "p_max": 0.028768,
+   "p_min": 0.00032613,
+   "E_pathogen_per_draw": 0.5217,
+   "rel_exposure": 0.7488,
+   "ess_n": 0.1337
+  }
+ ],
+ "meta": {
+  "desc": "CSF 难度试点：从 E 数据集 14 类 test 划分随机抽 300 张，用基线检测器逐图打分 d=1-F1 (类别一致、IoU>=0.5 贪心匹配)",
+  "source": {
+   "images": "E:\\脑脊液2026-已整理\\dataset_portable\\coco_det_14class\\images\\test",
+   "labels": "D:\\csf_yolo\\labels\\test",
+   "weights": "D:\\A_脑脊液形态识别\\A项目环境\\yolov8\\100epoch_res\\weights_csf_100ep.pt"
+  },
+  "params": {
+   "n": 300,
+   "seed": 301,
+   "imgsz": 1920,
+   "conf": 0.25,
+   "iou": 0.6,
+   "max_det": 3000,
+   "match_iou": 0.5,
+   "class_aware": true
+  }
+ },
+ "samples_path": "sampling_opt\\pilot300\\pilot300_samples_seed301.json"
+}

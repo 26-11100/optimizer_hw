@@ -27,6 +27,7 @@ def main():
     ap.add_argument('--rho', type=float, default=0.5)
     ap.add_argument('--hmin', type=float, default=0.45)
     ap.add_argument('--split', type=float, default=0.4)
+    ap.add_argument('--prefix', default='pilot300')
     a = ap.parse_args()
 
     params = {'B': a.B, 'rho': a.rho, 'hmin': a.hmin, 'split': a.split}
@@ -46,7 +47,7 @@ def main():
     cols = ['method', 'q_end', 'H_end', 'r_end', 'hit_pct', 'hit_img_pct',
             'c_end', 'c_end_img', 'p_max', 'p_min', 'E_pathogen_per_draw',
             'rel_exposure', 'ess_n']
-    with open(outdir / 'pilot300_methods.csv', 'w', newline='', encoding='utf-8-sig') as f:
+    with open(outdir / ('%s_methods.csv' % a.prefix), 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f)
         w.writerow(cols)
         for m in ev['methods']:
@@ -60,7 +61,7 @@ def main():
         mod = common.load_method(dirname)
         common.bind_stats(mod, stats)
         q_end[name] = mod.q_of(a.B, a.B, a.split, a.hmin)
-    with open(outdir / 'pilot300_p_scores.csv', 'w', newline='', encoding='utf-8-sig') as f:
+    with open(outdir / ('%s_p_scores.csv' % a.prefix), 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f)
         w.writerow(['stem', 'd', 'bucket', 'n_boxes', 'n_pathogen',
                     'p_M1_uniform', 'p_M2_curriculum', 'p_M3_entropy', 'p_M4_theory'])
@@ -70,7 +71,7 @@ def main():
                         for name, _ in common.METHODS])
 
     # 3) 样例表（打分结果）
-    with open(outdir / 'pilot300_samples.csv', 'w', newline='', encoding='utf-8-sig') as f:
+    with open(outdir / ('%s_samples.csv' % a.prefix), 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f)
         w.writerow(['stem', 'd', 'f1', 'tp', 'fp', 'fn', 'bucket', 'n_boxes', 'n_pathogen',
                     'n_bacteria', 'n_fungus', 'has_rare_img'])
@@ -80,7 +81,7 @@ def main():
                         r.get('n_fungus'), r['has_rare_img']])
 
     # 4) 全量 JSON + Markdown
-    json.dump(ev, open(outdir / 'pilot300_summary.json', 'w', encoding='utf-8'),
+    json.dump(ev, open(outdir / ('%s_summary.json' % a.prefix), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=1)
 
     md = []
@@ -107,7 +108,7 @@ def main():
             ('%.2f' % m['hit_img_pct']) if m['hit_img_pct'] is not None else 'None',
             m['c_end'], m['c_end_img'], m['p_max'], m['E_pathogen_per_draw'],
             m['rel_exposure'], m['ess_n']))
-    open(outdir / 'pilot300.md', 'w', encoding='utf-8').write(''.join(md))
+    open(outdir / ('%s.md' % a.prefix), 'w', encoding='utf-8').write(''.join(md))
 
     # 5) 可选：覆盖率曲线图
     try:
@@ -135,7 +136,7 @@ def main():
         plt.title('pilot300: aggregate vs per-image coverage')
         plt.legend(fontsize=7, ncol=2)
         plt.tight_layout()
-        plt.savefig(outdir / 'pilot300_coverage.png', dpi=150)
+        plt.savefig(outdir / ('%s_coverage.png' % a.prefix), dpi=150)
         plt.close()
         print('saved coverage png')
     except Exception as e:  # matplotlib 不存在时跳过
